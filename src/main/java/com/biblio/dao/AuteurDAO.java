@@ -26,6 +26,16 @@ public class AuteurDAO {
         }
     }
 
+    public Auteur trouverParNomComplet(String nom, String prenom) {
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            String hql = "FROM Auteur a WHERE lower(trim(a.nom)) = lower(:nom) AND ( (:prenom IS NULL AND a.prenom IS NULL) OR lower(trim(a.prenom)) = lower(:prenom) )";
+            return s.createQuery(hql, Auteur.class)
+                    .setParameter("nom", nom.trim())
+                    .setParameter("prenom", (prenom == null || prenom.isBlank()) ? null : prenom.trim())
+                    .uniqueResult();
+        }
+    }
+
     public void modifier(Auteur a) {
         execute(s -> s.merge(a));
     }

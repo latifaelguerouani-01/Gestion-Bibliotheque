@@ -6,12 +6,31 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 public class LivreDAO {
 
     public void ajouter(Livre livre) {
-        execute(s -> s.persist(livre));
+        Transaction tx = null;
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            tx = s.beginTransaction();
+            s.persist(livre);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) tx.rollback();
+            throw e;
+        }
+    }
+
+    public void modifier(Livre livre) {
+        Transaction tx = null;
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            tx = s.beginTransaction();
+            s.merge(livre);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) tx.rollback();
+            throw e;
+        }
     }
 
     public List<Livre> lister() {
@@ -58,27 +77,15 @@ public class LivreDAO {
         }
     }
 
-    public void modifier(Livre livre) {
-        execute(s -> s.merge(livre));
-    }
-
     public void supprimer(Long id) {
-        execute(s -> {
-            Livre l = s.get(Livre.class, id);
-            if (l != null) s.remove(l);
-        });
-    }
-
-    private void execute(Consumer<Session> action) {
         Transaction tx = null;
         try (Session s = HibernateUtil.getSessionFactory().openSession()) {
             tx = s.beginTransaction();
-            action.accept(s);
+            Livre l = s.get(Livre.class, id);
+            if (l != null) s.remove(l);
             tx.commit();
         } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) {
-                tx.rollback();
-            }
+            if (tx != null && tx.isActive()) tx.rollback();
             throw e;
         }
     }

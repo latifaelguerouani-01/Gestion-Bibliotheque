@@ -30,41 +30,100 @@
                 <p>Explorez le catalogue et construisez votre prochaine aventure.</p>
                 <a class="btn light-btn" href="${pageContext.request.contextPath}/livres">Explorer le catalogue</a>
             </div>
-            <div class="book-illustration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8M8 11h8"/></svg></div>
+            <div class="book-illustration">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+                    <path d="M8 7h8M8 11h8"/>
+                </svg>
+            </div>
         </section>
 
         <section class="stat-grid">
             <article class="stat-card">
-                <div class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></div>
-                <p>Mes favoris</p><strong>${empty nbFavoris ? 0 : nbFavoris}</strong>
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+                    </svg>
+                </div>
+                <p>Mes favoris</p>
+                <strong>${empty nbFavoris ? 0 : nbFavoris}</strong>
             </article>
             <article class="stat-card">
-                <div class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></div>
-                <p>Dans mon panier</p><strong>${empty nbEmpruntsActifs ? 0 : nbEmpruntsActifs}</strong>
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/>
+                        <circle cx="10" cy="21" r="1"/>
+                        <circle cx="18" cy="21" r="1"/>
+                    </svg>
+                </div>
+                <p>Dans mon panier</p>
+                <strong>${empty nbEmpruntsActifs ? 0 : nbEmpruntsActifs}</strong>
             </article>
             <article class="stat-card">
-                <div class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></div>
-                <p>Livres disponibles</p><strong>${empty nbLivresDisponibles ? 0 : nbLivresDisponibles}</strong>
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+                    </svg>
+                </div>
+                <p>Livres disponibles</p>
+                <strong>${empty nbLivresDisponibles ? 0 : nbLivresDisponibles}</strong>
             </article>
         </section>
 
         <section class="section-head">
-            <div><p class="eyebrow">À découvrir</p><h2>Catalogue de la bibliothèque</h2></div>
+            <div>
+                <p class="eyebrow">À découvrir</p>
+                <h2>Catalogue de la bibliothèque</h2>
+            </div>
             <a href="${pageContext.request.contextPath}/livres">Voir tout</a>
         </section>
+
         <div class="book-grid">
             <c:forEach items="${livres}" var="livre">
                 <article class="book-card">
-                    <div class="cover-placeholder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></div>
-                    <h3><c:out value="${livre.titre}"/></h3>
-                    <p><c:out value="${livre.isbn}"/></p>
                     <c:choose>
-                        <c:when test="${livre.disponible}"><span class="availability">Disponible</span></c:when>
-                        <c:otherwise><span class="status-pill is-off">Indisponible</span></c:otherwise>
+                        <c:when test="${not empty livre.couverture}">
+                            <div class="cover-image" style="width: 100%; height: 180px; overflow: hidden; border-radius: 8px; margin-bottom: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                                <img src="${pageContext.request.contextPath}/uploads/${livre.couverture}"
+                                     alt="<c:out value='${livre.titre}'/>"
+                                     style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="cover-placeholder" style="width: 100%; height: 180px; margin-bottom: 12px;">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+                                </svg>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
+
+                    <h3><c:out value="${livre.titre}"/></h3>
+
+                    <p class="muted" style="font-size: 0.85rem; margin: 4px 0;">
+                        <c:forEach items="${livre.auteurs}" var="auteur" varStatus="status">
+                            <c:out value="${auteur.nom}"/><c:if test="${!status.last}">, </c:if>
+                        </c:forEach>
+                        <c:if test="${empty livre.auteurs}">
+                            <em>Auteur inconnu</em>
+                        </c:if>
+                    </p>
+
+                    <p><c:out value="${livre.isbn}"/></p>
+
+                    <c:choose>
+                        <c:when test="${livre.disponible}">
+                            <span class="availability">Disponible</span>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="status-pill is-off">Indisponible</span>
+                        </c:otherwise>
                     </c:choose>
                 </article>
             </c:forEach>
-            <c:if test="${empty livres}"><p class="muted">Aucun livre n'est encore enregistré.</p></c:if>
+            <c:if test="${empty livres}">
+                <p class="muted">Aucun livre n'est encore enregistré.</p>
+            </c:if>
         </div>
     </main>
 </div>
