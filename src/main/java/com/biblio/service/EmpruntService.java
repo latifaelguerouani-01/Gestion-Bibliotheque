@@ -59,6 +59,11 @@ public class EmpruntService {
         return empruntDAO.listerParUtilisateur(utilisateurId);
     }
 
+    public Emprunt rechercherEmpruntActif(Long empruntId, Long utilisateurId) {
+        if (empruntId == null || empruntId <= 0 || utilisateurId == null || utilisateurId <= 0) return null;
+        return empruntDAO.trouverEmpruntActif(empruntId, utilisateurId);
+    }
+
     public Emprunt rechercherEmprunt(Long id) {
         if (id == null || id <= 0) throw new IllegalArgumentException("Identifiant invalide.");
         return empruntDAO.trouverParId(id);

@@ -1,5 +1,8 @@
 package com.biblio.filter;
 
+import com.biblio.entities.Utilisateurs;
+import com.biblio.service.UtilisateursService;
+
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,7 +11,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-@WebFilter(urlPatterns = {"/user/*", "/admin/*", "/livres", "/auteurs", "/emprunts", "/avis", "/favoris"})
+@WebFilter(urlPatterns = {"/user/*", "/admin/*", "/livres", "/livre", "/profil", "/apercu/*", "/auteurs", "/emprunts", "/avis", "/favoris"})
 public class RoleFilter implements Filter {
 
     @Override
@@ -31,7 +34,21 @@ public class RoleFilter implements Filter {
             return;
         }
 
-        String role = String.valueOf(session.getAttribute("role"));
+        // Revalider le compte à chaque requête protégée : une désactivation ou
+        // un changement de rôle prend effet même si l'utilisateur garde sa session ouverte.
+        Utilisateurs compte;
+        try {
+            compte = new UtilisateursService().rechercherUtilisateur(Long.valueOf(String.valueOf(userId)));
+        } catch (RuntimeException ex) {
+            compte = null;
+        }
+        if (compte == null || !compte.isActif()) {
+            session.invalidate();
+            resp.sendRedirect(req.getContextPath() + "/login?disabled=1");
+            return;
+        }
+        String role = String.valueOf(compte.getRole());
+        session.setAttribute("role", role);
         String path = req.getRequestURI().substring(req.getContextPath().length());
 
         // Restriction ADMIN : seul ADMIN peut entrer dans /admin/*

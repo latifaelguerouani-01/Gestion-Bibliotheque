@@ -17,9 +17,9 @@ import java.io.IOException;
 
 @WebServlet("/livres")
 @MultipartConfig(
-        fileSizeThreshold = 1024 * 1024,        // au-delà de 1 Mo, écrit sur disque temporaire
-        maxFileSize = 50L * 1024 * 1024,        // 50 Mo par fichier
-        maxRequestSize = 60L * 1024 * 1024      // 60 Mo par requête
+        fileSizeThreshold = 1024 * 1024,        // 1 Mo
+        maxFileSize = 50L * 1024 * 1024,        // 50 Mo
+        maxRequestSize = 60L * 1024 * 1024      // 60 Mo
 )
 public class LivreServlet extends HttpServlet {
 
@@ -36,7 +36,23 @@ public class LivreServlet extends HttpServlet {
         r.setCharacterEncoding("UTF-8");
         String q = r.getParameter("q");
         r.setAttribute("q", (q == null) ? "" : q);
-        r.setAttribute("livres", livres.rechercherLivres(q));
+        java.util.List<Livre> resultat = livres.rechercherLivres(q);
+
+        // Liste des catégories existantes (avant filtrage) pour les puces de navigation.
+        java.util.Set<String> categories = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Livre l : resultat) {
+            if (l.getCategorie() != null && !l.getCategorie().isBlank()) categories.add(l.getCategorie().trim());
+        }
+        String categorie = r.getParameter("categorie");
+        if (categorie != null && !categorie.isBlank()) {
+            String cible = categorie.trim();
+            resultat = resultat.stream()
+                    .filter(l -> l.getCategorie() != null && l.getCategorie().trim().equalsIgnoreCase(cible))
+                    .collect(java.util.stream.Collectors.toList());
+            r.setAttribute("categorieActive", cible);
+        }
+        r.setAttribute("categories", categories);
+        r.setAttribute("livres", resultat);
         r.setAttribute("auteurs", auteurs.afficherAuteurs());
 
         if (r.getParameter("edit") != null && admin(r)) {
@@ -65,8 +81,8 @@ public class LivreServlet extends HttpServlet {
             if ("delete".equals(action)) {
                 Long id = Long.parseLong(r.getParameter("id"));
                 Livre existant = livres.rechercherLivre(id);
-                livres.supprimerLivre(id);
-                if (existant != null) {
+                boolean suppressionPhysique = livres.supprimerLivre(id);
+                if (existant != null && suppressionPhysique) {
                     UploadUtil.supprimer(existant.getPdfPath());
                     UploadUtil.supprimer(existant.getCouverture());
                 }
@@ -81,28 +97,26 @@ public class LivreServlet extends HttpServlet {
                 l.setTitre(r.getParameter("titre"));
                 l.setIsbn(r.getParameter("isbn"));
                 l.setDescription(r.getParameter("description"));
+                l.setCategorie(r.getParameter("categorie"));
                 l.setDisponible("true".equalsIgnoreCase(r.getParameter("disponible")));
 
-                // Fichiers choisis depuis l'ordinateur (Choisir un fichier)
                 nouveauPdf = UploadUtil.enregistrerPdf(r.getPart("pdfFile"));
                 nouvelleCouverture = UploadUtil.enregistrerCouverture(r.getPart("couvertureFile"));
 
-                // PDF : nouveau fichier > ancien fichier conservé
                 String pdf = (nouveauPdf != null) ? nouveauPdf : (existant != null ? existant.getPdfPath() : null);
                 if (pdf == null || pdf.isBlank()) throw new IllegalArgumentException("livre.pdf.obligatoire");
                 l.setPdfPath(pdf);
 
-                // Couverture : nouveau fichier > ancienne couverture conservée
                 l.setCouverture(nouvelleCouverture != null ? nouvelleCouverture
                         : (existant != null ? existant.getCouverture() : null));
 
+                String auteursSaisis = r.getParameter("auteursNoms");
                 if ("update".equals(action)) {
-                    livres.modifierLivre(l, r.getParameterValues("auteurIds"));
+                    livres.modifierLivre(l, auteursSaisis);
                 } else {
-                    livres.ajouterLivre(l, r.getParameterValues("auteurIds"));
+                    livres.ajouterLivre(l, auteursSaisis);
                 }
 
-                // Enregistrement OK : on supprime les anciens fichiers remplacés
                 if (existant != null) {
                     if (nouveauPdf != null) UploadUtil.supprimer(existant.getPdfPath());
                     if (!java.util.Objects.equals(existant.getCouverture(), l.getCouverture())) {
@@ -113,7 +127,6 @@ public class LivreServlet extends HttpServlet {
             succes = true;
             p.sendRedirect(r.getContextPath() + "/livres?success=" + ("delete".equals(action) ? "deleted" : "saved"));
         } catch (IllegalStateException e) {
-            // Fichier plus gros que la limite @MultipartConfig : la requête ne peut plus être relue, on redirige.
             p.sendRedirect(r.getContextPath() + "/livres?error=livre.fichier.trop.gros");
         } catch (IllegalArgumentException e) {
             String cle = e.getMessage();
@@ -131,4 +144,3 @@ public class LivreServlet extends HttpServlet {
         UploadUtil.supprimer(couverture);
     }
 }
-

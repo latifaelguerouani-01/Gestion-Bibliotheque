@@ -6,15 +6,40 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 public class LivreDAO {
 
     public void ajouter(Livre livre) {
-        execute(s -> s.persist(livre));
+        Transaction tx = null;
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            tx = s.beginTransaction();
+            s.persist(livre);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) tx.rollback();
+            throw e;
+        }
+    }
+
+    public void modifier(Livre livre) {
+        Transaction tx = null;
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            tx = s.beginTransaction();
+            s.merge(livre);
+            tx.commit();
+        } catch (RuntimeException e) {
+            if (tx != null && tx.isActive()) tx.rollback();
+            throw e;
+        }
     }
 
     public List<Livre> lister() {
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            return s.createQuery("SELECT DISTINCT l FROM Livre l LEFT JOIN FETCH l.auteurs WHERE l.archive = false ORDER BY l.titre", Livre.class).list();
+        }
+    }
+
+    public List<Livre> listerTous() {
         try (Session s = HibernateUtil.getSessionFactory().openSession()) {
             return s.createQuery("SELECT DISTINCT l FROM Livre l LEFT JOIN FETCH l.auteurs ORDER BY l.titre", Livre.class).list();
         }
@@ -24,7 +49,7 @@ public class LivreDAO {
         try (Session s = HibernateUtil.getSessionFactory().openSession()) {
             return s.createQuery(
                             "SELECT DISTINCT l FROM Livre l LEFT JOIN FETCH l.auteurs " +
-                                    "WHERE LOWER(l.titre) LIKE :q OR LOWER(COALESCE(l.isbn,'')) LIKE :q OR LOWER(COALESCE(l.description,'')) LIKE :q " +
+                                    "WHERE l.archive = false AND (LOWER(l.titre) LIKE :q OR LOWER(COALESCE(l.isbn,'')) LIKE :q OR LOWER(COALESCE(l.description,'')) LIKE :q) " +
                                     "ORDER BY l.titre", Livre.class)
                     .setParameter("q", "%" + (q != null ? q.toLowerCase() : "") + "%")
                     .list();
@@ -58,28 +83,47 @@ public class LivreDAO {
         }
     }
 
-    public void modifier(Livre livre) {
-        execute(s -> s.merge(livre));
-    }
-
-    public void supprimer(Long id) {
-        execute(s -> {
-            Livre l = s.get(Livre.class, id);
-            if (l != null) s.remove(l);
-        });
-    }
-
-    private void execute(Consumer<Session> action) {
-        Transaction tx = null;
+    /**
+     * Supprime physiquement un livre sans historique. S'il a déjà été emprunté,
+     * le retire du catalogue en l'archivant afin de conserver les anciennes lignes d'emprunt.
+     * @return true si suppression physique, false si archivage nécessaire.
+     */
+    public boolean supprimer(Long id) {
         try (Session s = HibernateUtil.getSessionFactory().openSession()) {
-            tx = s.beginTransaction();
-            action.accept(s);
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx != null && tx.isActive()) {
-                tx.rollback();
+            Transaction tx = s.beginTransaction();
+            try {
+                Livre livre = s.get(Livre.class, id);
+                if (livre == null) {
+                    tx.commit();
+                    return true;
+                }
+
+                Long nombreEmprunts = s.createQuery(
+                        "SELECT COUNT(e) FROM Emprunt e WHERE e.livre.id = :livreId", Long.class)
+                        .setParameter("livreId", id).uniqueResult();
+                if (nombreEmprunts != null && nombreEmprunts > 0) {
+                    livre.setArchive(true);
+                    tx.commit();
+                    return false;
+                }
+
+                s.createMutationQuery("DELETE FROM Avis a WHERE a.livre.id = :livreId")
+                        .setParameter("livreId", id).executeUpdate();
+                s.createNativeMutationQuery("DELETE FROM favoris WHERE livre_id = :livreId")
+                        .setParameter("livreId", id).executeUpdate();
+                s.createNativeMutationQuery("DELETE FROM livre_auteur WHERE livre_id = :livreId")
+                        .setParameter("livreId", id).executeUpdate();
+                s.remove(livre);
+                tx.commit();
+                return true;
+            } catch (RuntimeException e) {
+                if (tx.isActive()) {
+                    try { tx.rollback(); } catch (RuntimeException rollbackError) {
+                        e.addSuppressed(rollbackError);
+                    }
+                }
+                throw e;
             }
-            throw e;
         }
     }
 }

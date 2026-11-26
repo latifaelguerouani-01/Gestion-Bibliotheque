@@ -174,4 +174,36 @@ public class UtilisateursService {
         }
         utilisateursDAO.supprimer(id);
     }
+
+    private static final java.util.Set<String> LANGUES = java.util.Set.of("fr", "en", "ar");
+    private static final java.util.Set<String> THEMES = java.util.Set.of("light", "dark");
+
+    /** Modifie prénom, nom et photo (photo = null : inchangée ; "" : supprimée). */
+    public void modifierProfil(Long id, String prenom, String nom, String photo) {
+        if (estVide(nom) || estVide(prenom)) throw new IllegalArgumentException("auth.nom.requis");
+        String p = prenom.trim(), n = nom.trim();
+        if (p.length() > 100 || n.length() > 100) throw new IllegalArgumentException("auth.champ.long");
+        utilisateursDAO.mettreAJour(id, u -> {
+            u.setPrenom(p);
+            u.setNom(n);
+            if (photo != null) u.setPhoto(photo.isEmpty() ? null : photo);
+        });
+    }
+
+    public void changerMotDePasse(Long id, String actuel, String nouveau, String confirmation) {
+        Utilisateurs u = rechercherUtilisateur(id);
+        if (u == null || actuel == null || u.getMotDePasse() == null || !u.getMotDePasse().startsWith("$2")
+                || !BCrypt.checkpw(actuel, u.getMotDePasse())) {
+            throw new IllegalArgumentException("profil.mdp.actuel.incorrect");
+        }
+        if (nouveau == null || nouveau.length() < 8) throw new IllegalArgumentException("auth.password.min");
+        if (!nouveau.equals(confirmation)) throw new IllegalArgumentException("auth.password.confirmation");
+        String hash = BCrypt.hashpw(nouveau, BCrypt.gensalt(12));
+        utilisateursDAO.mettreAJour(id, x -> x.setMotDePasse(hash));
+    }
+
+    public void modifierPreferences(Long id, String langue, String theme) {
+        if (!LANGUES.contains(langue) || !THEMES.contains(theme)) throw new IllegalArgumentException("operation.erreur");
+        utilisateursDAO.mettreAJour(id, u -> { u.setLangue(langue); u.setTheme(theme); });
+    }
 }

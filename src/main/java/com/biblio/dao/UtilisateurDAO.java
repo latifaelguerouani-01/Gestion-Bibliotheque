@@ -55,6 +55,15 @@ public class UtilisateurDAO {
         execute(s -> s.merge(utilisateur));
     }
 
+    /** Applique une modification sur l'utilisateur dans une transaction (entité gérée). */
+    public void mettreAJour(Long id, Consumer<Utilisateurs> modif) {
+        execute(s -> {
+            Utilisateurs u = s.get(Utilisateurs.class, id);
+            if (u == null) throw new IllegalArgumentException("identifiant.invalide");
+            modif.accept(u);
+        });
+    }
+
     public void supprimer(Long id) {
         execute(s -> {
             Utilisateurs utilisateur = s.get(Utilisateurs.class, id);

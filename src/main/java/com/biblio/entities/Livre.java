@@ -21,6 +21,9 @@ public class Livre {
     @Column(length = 3000)
     private String description;
 
+    @Column(length = 100)
+    private String categorie;
+
     @Column
     private String couverture;
 
@@ -29,6 +32,9 @@ public class Livre {
 
     @Column(nullable = false)
     private boolean disponible = true;
+
+    @Column(nullable = false)
+    private boolean archive = false;
 
     @ManyToMany
     @JoinTable(
@@ -53,6 +59,9 @@ public class Livre {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
+    public String getCategorie() { return categorie; }
+    public void setCategorie(String categorie) { this.categorie = categorie; }
+
     public String getCouverture() { return couverture; }
     public void setCouverture(String couverture) { this.couverture = couverture; }
 
@@ -66,6 +75,9 @@ public class Livre {
 
     public boolean isDisponible() { return disponible; }
     public void setDisponible(boolean disponible) { this.disponible = disponible; }
+
+    public boolean isArchive() { return archive; }
+    public void setArchive(boolean archive) { this.archive = archive; }
 
     public Set<Auteur> getAuteurs() { return auteurs; }
     public void setAuteurs(Set<Auteur> auteurs) { this.auteurs = auteurs; }

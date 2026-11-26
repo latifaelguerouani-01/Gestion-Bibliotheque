@@ -70,8 +70,12 @@ public class EmpruntServlet extends HttpServlet {
 
         String action = request.getParameter("action");
         String retour = request.getParameter("retour");
+        String livreParam = request.getParameter("livreId");
         String destination = "retourner".equals(action) ? "/emprunts"
-                : ("favoris".equals(retour) ? "/favoris" : "/livres");
+                : ("favoris".equals(retour) ? "/favoris"
+                : ("detail".equals(retour) && livreParam != null && livreParam.matches("\\d+")
+                        ? "/livre?id=" + livreParam + "&x=1" : "/livres"));
+        String sep = destination.contains("?") ? "&" : "?";
 
         try {
             if ("emprunter".equals(action)) {
@@ -89,11 +93,11 @@ public class EmpruntServlet extends HttpServlet {
                 return;
             }
 
-            response.sendRedirect(request.getContextPath() + destination + "?error=invalid");
+            response.sendRedirect(request.getContextPath() + destination + sep + "error=invalid");
         } catch (IllegalArgumentException e) {
             String code = (e.getMessage() != null && e.getMessage().startsWith("emprunt."))
                     ? e.getMessage() : "emprunt.operation.erreur";
-            response.sendRedirect(request.getContextPath() + destination + "?error=" + code);
+            response.sendRedirect(request.getContextPath() + destination + sep + "error=" + code);
         }
     }
 }

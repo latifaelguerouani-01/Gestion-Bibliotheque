@@ -30,6 +30,25 @@ public final class MessageUtil {
         }
     }
 
+    private static final java.util.Map<String, java.util.Map<String, String>> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Toutes les traductions d'une langue (repli sur le français) ; une clé absente renvoie la clé elle-même. */
+    public static java.util.Map<String, String> toutes(String language) {
+        String lang = "en".equals(language) || "ar".equals(language) ? language : "fr";
+        return CACHE.computeIfAbsent(lang, l -> {
+            java.util.Map<String, String> m = new java.util.HashMap<>();
+            for (String code : new String[]{"fr", l}) {
+                try {
+                    ResourceBundle b = ResourceBundle.getBundle("messages", new Locale(code), new UTF8Control());
+                    for (String k : b.keySet()) m.put(k, b.getString(k));
+                } catch (MissingResourceException ignored) {}
+            }
+            return new java.util.HashMap<String, String>(m) {
+                @Override public String get(Object k) { String v = super.get(k); return v == null ? String.valueOf(k) : v; }
+            };
+        });
+    }
+
     private static class UTF8Control extends ResourceBundle.Control {
         @Override
         public ResourceBundle newBundle(String baseName, Locale locale, String format,

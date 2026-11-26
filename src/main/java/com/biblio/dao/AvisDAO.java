@@ -53,6 +53,31 @@ public class AvisDAO {
         }
     }
 
+    public Avis trouverParUtilisateurLivre(Long utilisateurId, Long livreId) {
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            return s.createQuery(
+                    "FROM Avis a WHERE a.utilisateur.id = :uid AND a.livre.id = :lid", Avis.class)
+                    .setParameter("uid", utilisateurId).setParameter("lid", livreId).uniqueResult();
+        }
+    }
+
+    /** Crée l'avis du lecteur pour ce livre, ou met à jour l'existant (un seul avis par lecteur et par livre). */
+    public void enregistrer(Long utilisateurId, Long livreId, int note, String commentaire) {
+        execute(s -> {
+            Avis a = s.createQuery("FROM Avis a WHERE a.utilisateur.id = :uid AND a.livre.id = :lid", Avis.class)
+                    .setParameter("uid", utilisateurId).setParameter("lid", livreId).uniqueResult();
+            if (a == null) {
+                a = new Avis();
+                a.setUtilisateur(s.getReference(com.biblio.entities.Utilisateurs.class, utilisateurId));
+                a.setLivre(s.getReference(com.biblio.entities.Livre.class, livreId));
+            }
+            a.setNote(note);
+            a.setCommentaire(commentaire);
+            a.setDateCreation(java.time.LocalDateTime.now());
+            s.persist(a);
+        });
+    }
+
     public void modifier(Avis avis) {
         execute(s -> s.merge(avis));
     }

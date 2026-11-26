@@ -16,6 +16,22 @@ public class AvisService {
         avisDAO.ajouter(avis);
     }
 
+    public void enregistrerAvis(Long utilisateurId, Long livreId, int note, String commentaire) {
+        if (utilisateurId == null || livreId == null) throw new IllegalArgumentException("avis.invalide");
+        if (note < 1 || note > 5) throw new IllegalArgumentException("avis.note.invalide");
+        String c = commentaire == null ? null : commentaire.trim();
+        if (c != null && c.length() > 2000) throw new IllegalArgumentException("avis.commentaire.long");
+        avisDAO.enregistrer(utilisateurId, livreId, note, (c == null || c.isEmpty()) ? null : c);
+    }
+
+    public Avis avisDuLecteur(Long utilisateurId, Long livreId) {
+        return avisDAO.trouverParUtilisateurLivre(utilisateurId, livreId);
+    }
+
+    public List<Avis> avisDuLivre(Long livreId) {
+        return avisDAO.listerParLivre(livreId);
+    }
+
     public List<Avis> afficherAvis() {
         return avisDAO.lister();
     }

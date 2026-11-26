@@ -15,14 +15,14 @@ public class LivreService {
     private final LivreDAO dao = new LivreDAO();
     private final AuteurDAO auteurDAO = new AuteurDAO();
 
-    public void ajouterLivre(Livre livre, String[] auteurIds) {
+    public void ajouterLivre(Livre livre, String auteursStr) {
         valider(livre);
         String isbn = normaliser(livre.getIsbn());
         if (isbn != null && dao.existeParIsbn(isbn)) {
             throw new IllegalArgumentException("livre.isbn.existe");
         }
         livre.setIsbn(isbn);
-        livre.setAuteurs(chargerAuteurs(auteurIds));
+        livre.setAuteurs(traiterEtChargerAuteurs(auteursStr));
         try {
             dao.ajouter(livre);
         } catch (ConstraintViolationException e) {
@@ -30,7 +30,7 @@ public class LivreService {
         }
     }
 
-    public void modifierLivre(Livre livre, String[] auteurIds) {
+    public void modifierLivre(Livre livre, String auteursStr) {
         if (livre == null || livre.getId() == null || dao.trouverParId(livre.getId()) == null) {
             throw new IllegalArgumentException("livre.invalide");
         }
@@ -40,12 +40,46 @@ public class LivreService {
             throw new IllegalArgumentException("livre.isbn.existe");
         }
         livre.setIsbn(isbn);
-        livre.setAuteurs(chargerAuteurs(auteurIds));
+        livre.setAuteurs(traiterEtChargerAuteurs(auteursStr));
         try {
             dao.modifier(livre);
         } catch (ConstraintViolationException e) {
             throw new IllegalArgumentException("livre.isbn.existe");
         }
+    }
+
+    private Set<Auteur> traiterEtChargerAuteurs(String auteursStr) {
+        Set<Auteur> resultat = new HashSet<>();
+        if (auteursStr == null || auteursStr.isBlank()) {
+            return resultat;
+        }
+
+        String[] parts = auteursStr.split(",");
+        for (String part : parts) {
+            String pleinNom = part.trim();
+            if (pleinNom.isEmpty()) continue;
+
+            String prenom = null;
+            String nom = pleinNom;
+
+            int lastSpace = pleinNom.lastIndexOf(' ');
+            if (lastSpace > 0) {
+                prenom = pleinNom.substring(0, lastSpace).trim();
+                nom = pleinNom.substring(lastSpace + 1).trim();
+            }
+
+            Auteur existant = auteurDAO.trouverParNomComplet(nom, prenom);
+            if (existant != null) {
+                resultat.add(existant);
+            } else {
+                Auteur nouveau = new Auteur();
+                nouveau.setNom(nom);
+                nouveau.setPrenom(prenom);
+                auteurDAO.ajouter(nouveau);
+                resultat.add(nouveau);
+            }
+        }
+        return resultat;
     }
 
     private void valider(Livre l) {
@@ -56,19 +90,6 @@ public class LivreService {
 
     private String normaliser(String s) {
         return s == null || s.isBlank() ? null : s.trim();
-    }
-
-    private Set<Auteur> chargerAuteurs(String[] ids) {
-        Set<Auteur> set = new HashSet<>();
-        if (ids != null) {
-            for (String id : ids) {
-                try {
-                    Auteur a = auteurDAO.trouverParId(Long.parseLong(id));
-                    if (a != null) set.add(a);
-                } catch (NumberFormatException ignored) {}
-            }
-        }
-        return set;
     }
 
     public List<Livre> afficherLivres() {
@@ -83,7 +104,11 @@ public class LivreService {
         return dao.trouverParId(id);
     }
 
-    public void supprimerLivre(Long id) {
-        dao.supprimer(id);
+    public boolean supprimerLivre(Long id) {
+        return dao.supprimer(id);
+    }
+
+    public List<Livre> afficherTousLesLivresPourRapport() {
+        return dao.listerTous();
     }
 }

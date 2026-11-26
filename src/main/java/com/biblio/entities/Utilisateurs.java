@@ -29,8 +29,28 @@ public class Utilisateurs {
     @Column(nullable = false)
     private boolean actif = true;
 
+    /** Nom du fichier de la photo de profil (dossier avatars), ou null. */
+    @Column(length = 100)
+    private String photo;
+
+    /** Préférences d'affichage : "light" ou "dark" ; "fr", "en" ou "ar". */
+    @Column(length = 10)
+    private String theme;
+
+    @Column(length = 5)
+    private String langue;
+
     public Utilisateurs() {
     }
+
+    public String getPhoto() { return photo; }
+    public void setPhoto(String photo) { this.photo = photo; }
+
+    public String getTheme() { return theme; }
+    public void setTheme(String theme) { this.theme = theme; }
+
+    public String getLangue() { return langue; }
+    public void setLangue(String langue) { this.langue = langue; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

@@ -69,7 +69,11 @@ public class AuthServlet extends HttpServlet {
         }
 
         HttpSession session = req.getSession(true);
-        session.setAttribute("langue", (langue == null) ? "fr" : langue);
+        String langueCompte = user.getLangue();
+        session.setAttribute("langue", (langueCompte != null && !langueCompte.isBlank()) ? langueCompte
+                : (langue == null) ? "fr" : langue);
+        session.setAttribute("theme", (user.getTheme() == null || user.getTheme().isBlank()) ? "light" : user.getTheme());
+        session.setAttribute("userPhoto", user.getPhoto());
         session.setAttribute("userId", user.getId());
 
         String prenom = user.getPrenom();

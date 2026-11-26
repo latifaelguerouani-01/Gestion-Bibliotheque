@@ -86,6 +86,7 @@ public class EmpruntDAO {
             emprunt.setStatut(StatutEmprunt.RETOURNE);
             emprunt.setDateRetourEffective(LocalDate.now());
             emprunt.getLivre().setDisponible(true);
+            AnnotationDAO.supprimerParEmprunt(session, emprunt.getId());
             tx.commit();
         } catch (RuntimeException e) {
             if (tx != null && tx.isActive()) tx.rollback();
@@ -134,6 +135,7 @@ public class EmpruntDAO {
                 emprunt.setStatut(StatutEmprunt.RETOURNE);
                 emprunt.setDateRetourEffective(emprunt.getDateRetourPrevue());
                 emprunt.getLivre().setDisponible(true);
+                AnnotationDAO.supprimerParEmprunt(session, emprunt.getId());
             }
 
             tx.commit();
@@ -160,6 +162,20 @@ public class EmpruntDAO {
                     "WHERE e.utilisateur.id = :uid ORDER BY e.dateEmprunt DESC",
                     Emprunt.class
             ).setParameter("uid", utilisateurId).list();
+        }
+    }
+
+    /** Retourne uniquement un emprunt actif appartenant à cet utilisateur. */
+    public Emprunt trouverEmpruntActif(Long empruntId, Long utilisateurId) {
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            return s.createQuery(
+                    "SELECT e FROM Emprunt e JOIN FETCH e.livre JOIN FETCH e.utilisateur " +
+                    "WHERE e.id = :eid AND e.utilisateur.id = :uid AND e.statut = :statut",
+                    Emprunt.class)
+                    .setParameter("eid", empruntId)
+                    .setParameter("uid", utilisateurId)
+                    .setParameter("statut", StatutEmprunt.EN_COURS)
+                    .uniqueResult();
         }
     }
 
