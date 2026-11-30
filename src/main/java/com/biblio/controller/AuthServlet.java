@@ -1,6 +1,7 @@
 package com.biblio.controller;
 
 import com.biblio.entities.Utilisateurs;
+import com.biblio.service.FavoriService;
 import com.biblio.service.UtilisateursService;
 import com.biblio.util.MessageUtil;
 import jakarta.servlet.ServletException;
@@ -11,11 +12,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.util.List;
 
 @WebServlet(urlPatterns = {"/login", "/inscription", "/logout"})
 public class AuthServlet extends HttpServlet {
 
     private final UtilisateursService service = new UtilisateursService();
+    private final FavoriService favoris = new FavoriService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -83,6 +86,12 @@ public class AuthServlet extends HttpServlet {
         session.setAttribute("role", roleStr);
 
         boolean admin = UtilisateursService.ROLE_ADMIN.equalsIgnoreCase(roleStr);
+        if (!admin) {
+            List<Long> favorisIds = favoris.listerIdsFavoris(user.getId());
+            session.setAttribute("favorisIds", favorisIds);
+            session.setAttribute("nbFavoris", favorisIds.size());
+        }
+
         resp.sendRedirect(req.getContextPath() + (admin ? "/admin/dashboard" : "/user/dashboard"));
     }
 

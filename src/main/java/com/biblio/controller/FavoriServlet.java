@@ -1,7 +1,7 @@
 package com.biblio.controller;
 
 import com.biblio.entities.Livre;
-import com.biblio.service.LivreService;
+import com.biblio.service.FavoriService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -10,66 +10,67 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 @WebServlet("/favoris")
 public class FavoriServlet extends HttpServlet {
 
-    private final LivreService livreService = new LivreService();
+    private final FavoriService favoriService = new FavoriService();
+
+    private Long userId(HttpSession session) {
+        if (session == null || session.getAttribute("userId") == null) return null;
+        try { return Long.valueOf(String.valueOf(session.getAttribute("userId"))); }
+        catch (NumberFormatException e) { return null; }
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String action = req.getParameter("action");
-        HttpSession session = req.getSession(true);
-
-        @SuppressWarnings("unchecked")
-        List<Long> favorisIds = (List<Long>) session.getAttribute("favorisIds");
-        if (favorisIds == null) {
-            favorisIds = new ArrayList<>();
-            session.setAttribute("favorisIds", favorisIds);
+        HttpSession session = req.getSession(false);
+        Long uid = userId(session);
+        if (uid == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+        if (!"USER".equalsIgnoreCase(String.valueOf(session.getAttribute("role")))) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
         }
 
-        // Action d'ajout
+        String action = req.getParameter("action");
+
         if ("add".equalsIgnoreCase(action)) {
             String livreIdStr = req.getParameter("livreId");
-            if (livreIdStr != null && !livreIdStr.isBlank()) {
-                Long id = Long.parseLong(livreIdStr);
-                if (!favorisIds.contains(id)) {
-                    favorisIds.add(id);
-                }
+            if (livreIdStr != null && livreIdStr.matches("\\d+")) {
+                favoriService.ajouterFavori(uid, Long.parseLong(livreIdStr));
             }
-            session.setAttribute("nbFavoris", favorisIds.size());
+            List<Long> ids = favoriService.listerIdsFavoris(uid);
+            session.setAttribute("favorisIds", ids);
+            session.setAttribute("nbFavoris", ids.size());
             resp.sendRedirect(retourUrl(req, "success=favorite", "/livres"));
             return;
         }
 
-        // Action de retrait
         if ("remove".equalsIgnoreCase(action)) {
             String livreIdStr = req.getParameter("livreId");
-            if (livreIdStr != null && !livreIdStr.isBlank()) {
-                favorisIds.remove(Long.parseLong(livreIdStr));
+            if (livreIdStr != null && livreIdStr.matches("\\d+")) {
+                favoriService.retirerFavori(uid, Long.parseLong(livreIdStr));
             }
-            session.setAttribute("nbFavoris", favorisIds.size());
+            List<Long> ids = favoriService.listerIdsFavoris(uid);
+            session.setAttribute("favorisIds", ids);
+            session.setAttribute("nbFavoris", ids.size());
             resp.sendRedirect(retourUrl(req, "success=removed", "/favoris"));
             return;
         }
 
-        // Récupération des entités livres complètes pour l'affichage
-        List<Livre> favorisLivres = new ArrayList<>();
-        for (Long id : favorisIds) {
-            Livre livre = livreService.rechercherLivre(id);
-            if (livre != null) {
-                favorisLivres.add(livre);
-            }
-        }
+        List<Livre> favorisLivres = favoriService.afficherFavoris(uid);
+        List<Long> ids = favorisLivres.stream().map(Livre::getId).toList();
+        session.setAttribute("favorisIds", ids);
+        session.setAttribute("nbFavoris", ids.size());
 
         req.setAttribute("favorisLivres", favorisLivres);
-        // Cible le fichier à la bonne racine
         req.getRequestDispatcher("/Favoris/favoris.jsp").forward(req, resp);
     }
 
-    /** Redirige vers la page d'origine (liste catalogue, détail du livre) ; valeurs en liste blanche. */
     private String retourUrl(HttpServletRequest req, String message, String defaut) {
         String ctx = req.getContextPath();
         String retour = req.getParameter("retour");

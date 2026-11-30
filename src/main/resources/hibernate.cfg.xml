@@ -29,6 +29,7 @@
         <mapping class="com.biblio.entities.Emprunt"/>
         <mapping class="com.biblio.entities.Avis"/>
         <mapping class="com.biblio.entities.Annotation"/>
+        <mapping class="com.biblio.entities.Favori"/>
 
     </session-factory>
 </hibernate-configuration>
