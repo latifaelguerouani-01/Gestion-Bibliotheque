@@ -10,6 +10,7 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -110,6 +111,7 @@ public class EmpruntDAO {
                 throw new IllegalArgumentException("emprunt.introuvable");
             }
             emprunt.setDernierePage(page);
+            emprunt.setDerniereLecture(LocalDateTime.now());
             tx.commit();
         } catch (RuntimeException e) {
             if (tx != null && tx.isActive()) tx.rollback();
@@ -117,6 +119,37 @@ public class EmpruntDAO {
         }
     }
 
+
+    /** Enregistre uniquement du temps validé par une session de lecture active. */
+    public void ajouterTempsLecture(Long empruntId, Long utilisateurId, int secondes) {
+        if (secondes < 1 || secondes > 45) throw new IllegalArgumentException("Durée de lecture invalide.");
+        execute(session -> {
+            Emprunt emprunt = session.createQuery(
+                    "SELECT e FROM Emprunt e WHERE e.id = :id AND e.utilisateur.id = :uid AND e.statut = :statut",
+                    Emprunt.class)
+                    .setParameter("id", empruntId)
+                    .setParameter("uid", utilisateurId)
+                    .setParameter("statut", StatutEmprunt.EN_COURS)
+                    .uniqueResult();
+            if (emprunt == null) throw new IllegalArgumentException("emprunt.introuvable");
+            emprunt.setTempsLectureSecondes(emprunt.getTempsLectureSecondes() + secondes);
+        });
+    }
+
+    public void enregistrerSessionLecture(Long empruntId, Long utilisateurId) {
+        execute(session -> {
+            Emprunt emprunt = session.createQuery(
+                    "SELECT e FROM Emprunt e WHERE e.id = :id AND e.utilisateur.id = :uid AND e.statut = :statut",
+                    Emprunt.class)
+                    .setParameter("id", empruntId)
+                    .setParameter("uid", utilisateurId)
+                    .setParameter("statut", StatutEmprunt.EN_COURS)
+                    .uniqueResult();
+            if (emprunt == null) throw new IllegalArgumentException("emprunt.introuvable");
+            emprunt.setSessionsLecture(emprunt.getSessionsLecture() + 1);
+            emprunt.setDerniereLecture(LocalDateTime.now());
+        });
+    }
 
     public int retournerEmpruntsExpires() {
         Transaction tx = null;
@@ -175,6 +208,22 @@ public class EmpruntDAO {
                     .setParameter("eid", empruntId)
                     .setParameter("uid", utilisateurId)
                     .setParameter("statut", StatutEmprunt.EN_COURS)
+                    .uniqueResult();
+        }
+    }
+
+    /** Returns the user's best current reading candidate when their web session has expired. */
+    public Emprunt trouverDernierEmpruntActif(Long utilisateurId) {
+        try (Session s = HibernateUtil.getSessionFactory().openSession()) {
+            return s.createQuery(
+                    "SELECT e FROM Emprunt e JOIN FETCH e.livre JOIN FETCH e.utilisateur " +
+                    "WHERE e.utilisateur.id = :uid AND e.statut = :statut " +
+                    "ORDER BY CASE WHEN e.derniereLecture IS NULL THEN 1 ELSE 0 END, " +
+                    "e.derniereLecture DESC, e.sessionsLecture DESC, e.tempsLectureSecondes DESC, e.dateEmprunt DESC, e.id DESC",
+                    Emprunt.class)
+                    .setParameter("uid", utilisateurId)
+                    .setParameter("statut", StatutEmprunt.EN_COURS)
+                    .setMaxResults(1)
                     .uniqueResult();
         }
     }

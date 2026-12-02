@@ -5,8 +5,9 @@
 <c:set var="homeUrl" value="${pageContext.request.contextPath}${isAdmin ? '/admin/dashboard' : '/user/dashboard'}"/>
 
 <aside class="sidebar">
-  <a class="brand" href="${homeUrl}" aria-label="Verdea - accueil">
-    <img class="brand-logo" src="${pageContext.request.contextPath}/assets/verdea-logo.png" alt="Verdea">
+  <a class="brand" href="${homeUrl}" aria-label="Verdea - ${t['nav.home']}" title="Verdea - ${t['nav.home']}">
+    <img class="brand-logo logo-light" src="${pageContext.request.contextPath}/assets/verdea-logo.svg" alt="Verdea">
+    <img class="brand-logo logo-dark" src="${pageContext.request.contextPath}/assets/verdea-logo-dark.svg" alt="" aria-hidden="true">
   </a>
 
   <nav>
@@ -52,6 +53,10 @@
         </svg>
         <span>${t['nav.favoris']}</span>
       </a>
+      <a class="${activePage eq 'quiz' ? 'active' : ''}" href="${pageContext.request.contextPath}/quiz">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.6 2.6 0 1 1 4.8 1.4c-1 1.2-2.3 1.5-2.3 3.1M12 17.5h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        <span>${t['nav.quiz']}</span>
+      </a>
     </c:if>
 
     <a class="${activePage eq 'emprunts' ? 'active' : ''}" href="${pageContext.request.contextPath}/emprunts">
@@ -70,7 +75,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 1-2-2h-6"/>
         </svg>
-        <span>Déconnexion</span>
+        <span>${t['nav.logout']}</span>
     </a>
   </nav>
 

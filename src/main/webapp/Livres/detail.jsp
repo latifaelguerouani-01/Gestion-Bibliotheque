@@ -5,9 +5,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:out value="${livre.titre}"/> | Verdea</title>
+    <title><c:out value="${livre.titreAffiche}"/> | Verdea</title>
     <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css?v=5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css?v=9">
+    <script src="${pageContext.request.contextPath}/assets/verdea-ui.js?v=9" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -15,82 +16,82 @@
     <%@ include file="/WEB-INF/views/partials/sidebar.jsp" %>
     <main class="main-content">
         <c:url var="urlRetour" value="/livres"><c:if test="${not empty livre.categorie}"><c:param name="categorie" value="${livre.categorie}"/></c:if></c:url>
-        <a class="back-link" href="${urlRetour}">← Retour au catalogue<c:if test="${not empty livre.categorie}"> (<c:out value="${livre.categorie}"/>)</c:if></a>
+        <a class="back-link" href="${urlRetour}">← ${t['detail.back']}<c:if test="${not empty livre.categorie}"> (<c:out value="${livre.categorie}"/>)</c:if></a>
 
-        <c:if test="${param.success eq 'favorite'}"><div class="alert success">Le livre a été ajouté à vos favoris.</div></c:if>
-        <c:if test="${param.success eq 'removed'}"><div class="alert success">Le livre a été retiré de vos favoris.</div></c:if>
-        <c:if test="${param.error eq 'emprunt.livre.indisponible'}"><div class="alert error">Ce livre n'est actuellement pas disponible.</div></c:if>
-        <c:if test="${param.error eq 'emprunt.deja.en.cours'}"><div class="alert error">Vous avez déjà ce livre dans votre panier de lecture.</div></c:if>
-        <c:if test="${param.error eq 'emprunt.duree.invalide'}"><div class="alert error">Choisissez une durée comprise entre 1 et 90 jours.</div></c:if>
-        <c:if test="${param.error eq 'emprunt.pdf.indisponible'}"><div class="alert error">Ce livre ne possède pas encore de fichier PDF accessible.</div></c:if>
-        <c:if test="${param.error eq 'emprunt.operation.erreur' or param.error eq 'invalid'}"><div class="alert error">Impossible d'effectuer cette opération. Réessayez.</div></c:if>
+        <c:if test="${param.success eq 'favorite'}"><div class="alert success">${t['catalogue.favorite.added']}</div></c:if>
+        <c:if test="${param.success eq 'removed'}"><div class="alert success">${t['detail.favorite.removed']}</div></c:if>
+        <c:if test="${param.error eq 'emprunt.livre.indisponible'}"><div class="alert error">${t['catalogue.borrow.unavailable']}</div></c:if>
+        <c:if test="${param.error eq 'emprunt.deja.en.cours'}"><div class="alert error">${t['catalogue.borrow.duplicate']}</div></c:if>
+        <c:if test="${param.error eq 'emprunt.duree.invalide'}"><div class="alert error">${t['catalogue.borrow.duration']}</div></c:if>
+        <c:if test="${param.error eq 'emprunt.pdf.indisponible'}"><div class="alert error">${t['catalogue.borrow.no.pdf']}</div></c:if>
+        <c:if test="${param.error eq 'emprunt.operation.erreur' or param.error eq 'invalid'}"><div class="alert error">${t['catalogue.operation.failed']}</div></c:if>
 
         <article class="book-detail">
             <div class="book-detail-cover">
                 <c:choose>
                     <c:when test="${not empty livre.couverture}">
-                        <img src="${pageContext.request.contextPath}/uploads/${livre.couverture}" alt="<c:out value='${livre.titre}'/>">
+                        <img src="${pageContext.request.contextPath}/uploads/${livre.couverture}" alt="<c:out value='${livre.titreAffiche}'/>">
                     </c:when>
                     <c:otherwise><div class="catalogue-no-cover"><small>VERDEA</small></div></c:otherwise>
                 </c:choose>
             </div>
 
             <div class="book-detail-info">
-                <span class="catalogue-category"><c:out value="${empty livre.categorie ? 'Non classé' : livre.categorie}"/></span>
-                <h1><c:out value="${livre.titre}"/></h1>
+                <span class="catalogue-category"><c:out value="${empty livre.categorie ? t['catalogue.uncategorized'] : livre.categorie}"/></span>
+                <h1><c:out value="${livre.titreAffiche}"/></h1>
 
-                <p class="muted">Par
+                <p class="muted">${t['book.by']}
                     <c:choose>
                         <c:when test="${not empty livre.auteurs}">
                             <c:forEach items="${livre.auteurs}" var="a" varStatus="s"><c:out value="${a.prenom}"/> <c:out value="${a.nom}"/><c:if test="${!s.last}">, </c:if></c:forEach>
                         </c:when>
-                        <c:otherwise>auteur inconnu</c:otherwise>
+                        <c:otherwise>${t['book.unknown.author']}</c:otherwise>
                     </c:choose>
                 </p>
 
                 <div class="book-detail-meta">
                     <c:choose>
-                        <c:when test="${livre.disponible}"><span class="catalogue-badge available" style="position:static">Disponible</span></c:when>
-                        <c:otherwise><span class="catalogue-badge unavailable" style="position:static">Indisponible</span></c:otherwise>
+                        <c:when test="${livre.disponible}"><span class="catalogue-badge available" style="position:static">${t['book.available']}</span></c:when>
+                        <c:otherwise><span class="catalogue-badge unavailable" style="position:static">${t['book.unavailable']}</span></c:otherwise>
                     </c:choose>
-                    <c:if test="${not empty livre.isbn}"><span>ISBN : <c:out value="${livre.isbn}"/></span></c:if>
+                    <c:if test="${not empty livre.isbn}"><span>${t['catalogue.isbn.label']} <c:out value="${livre.isbn}"/></span></c:if>
                 </div>
 
                 <p class="book-detail-desc"><c:choose>
-                    <c:when test="${not empty livre.description}"><c:out value="${livre.description}"/></c:when>
-                    <c:otherwise>Aucune description disponible pour cet ouvrage.</c:otherwise>
+                    <c:when test="${not empty livre.descriptionAffiche}"><c:out value="${livre.descriptionHtmlAffiche}" escapeXml="false"/></c:when>
+                    <c:otherwise>${t['detail.description.none']}</c:otherwise>
                 </c:choose></p>
 
                 <div class="book-detail-actions">
 
                     <c:choose>
                         <c:when test="${sessionScope.role eq 'ADMIN'}">
-                            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/livres?edit=${livre.id}">Modifier</a>
+                            <a class="btn btn-secondary" href="${pageContext.request.contextPath}/livres?edit=${livre.id}">${t['detail.edit']}</a>
                         </c:when>
                         <c:otherwise>
                             <c:choose>
                                 <c:when test="${estFavori}">
-                                    <a class="btn btn-danger" href="${pageContext.request.contextPath}/favoris?action=remove&livreId=${livre.id}&retour=detail">♥ Retirer des favoris</a>
+                                    <a class="btn btn-danger" href="${pageContext.request.contextPath}/favoris?action=remove&livreId=${livre.id}&retour=detail"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> ${t['detail.favorite.remove']}</a>
                                 </c:when>
                                 <c:otherwise>
-                                    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/favoris?action=add&livreId=${livre.id}&retour=detail">♡ Ajouter aux favoris</a>
+                                    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/favoris?action=add&livreId=${livre.id}&retour=detail"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> ${t['detail.favorite.add']}</a>
                                 </c:otherwise>
                             </c:choose>
 
                             <c:choose>
                                 <c:when test="${not empty empruntActifId}">
-                                    <a class="btn primary" href="${pageContext.request.contextPath}/lecture?empruntId=${empruntActifId}">Continuer la lecture</a>
+                                    <a class="btn primary" href="${pageContext.request.contextPath}/lecture?empruntId=${empruntActifId}">${t['detail.continue']}</a>
                                 </c:when>
                                 <c:when test="${livre.disponible and not empty livre.pdfPath}">
                                     <form method="post" action="${pageContext.request.contextPath}/emprunts">
                                         <input type="hidden" name="action" value="emprunter">
                                         <input type="hidden" name="livreId" value="${livre.id}">
                                         <input type="hidden" name="retour" value="detail">
-                                        <label><input type="number" name="duree" min="1" max="90" value="14" required> jours</label>
-                                        <button class="btn primary" type="submit">Emprunter</button>
+                                        <label>${t['detail.borrow.duration']} <input type="number" name="duree" min="1" max="90" value="14" required> ${t['detail.borrow.unit']}</label>
+                                        <button class="btn primary" type="submit">${t['detail.borrow.submit']}</button>
                                     </form>
                                 </c:when>
-                                <c:otherwise><span class="catalogue-unavailable-text">Emprunt impossible actuellement</span></c:otherwise>
+                                <c:otherwise><span class="catalogue-unavailable-text">${t['detail.borrow.impossible']}</span></c:otherwise>
                             </c:choose>
                         </c:otherwise>
                     </c:choose>

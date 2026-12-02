@@ -6,7 +6,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t['profil.title']} | Verdea</title>
 <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css?v=6">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css?v=12">
+    <script src="${pageContext.request.contextPath}/assets/verdea-ui.js?v=12" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -71,19 +72,21 @@
     <form method="post" action="${pageContext.request.contextPath}/profil">
       <input type="hidden" name="action" value="prefs">
       <div class="grid">
-        <label>${t['profil.langue']}
-          <select name="langue">
+        <div class="pref-select-field">
+          <span id="pref-language-label" class="pref-field-label">${t['profil.langue']}</span>
+          <span class="pref-select-wrap"><select id="pref-language" name="langue" class="pref-select" aria-labelledby="pref-language-label">
             <option value="fr" ${sessionScope.langue eq 'fr' or empty sessionScope.langue ? 'selected' : ''}>Français</option>
             <option value="en" ${sessionScope.langue eq 'en' ? 'selected' : ''}>English</option>
             <option value="ar" ${sessionScope.langue eq 'ar' ? 'selected' : ''}>العربية</option>
-          </select>
-        </label>
-        <label>${t['profil.theme']}
-          <select name="theme">
-            <option value="light" ${sessionScope.theme ne 'dark' ? 'selected' : ''}>&#9728;&#65039; ${t['profil.theme.light']}</option>
-            <option value="dark" ${sessionScope.theme eq 'dark' ? 'selected' : ''}>&#127769; ${t['profil.theme.dark']}</option>
-          </select>
-        </label>
+          </select></span>
+        </div>
+        <div class="pref-select-field">
+          <span id="pref-theme-label" class="pref-field-label">${t['profil.theme']}</span>
+          <span class="pref-select-wrap pref-theme"><select id="pref-theme" name="theme" class="pref-select" aria-labelledby="pref-theme-label">
+            <option value="light" data-icon="sun" ${sessionScope.theme ne 'dark' ? 'selected' : ''}>${t['profil.theme.light']}</option>
+            <option value="dark" data-icon="moon" ${sessionScope.theme eq 'dark' ? 'selected' : ''}>${t['profil.theme.dark']}</option>
+          </select></span>
+        </div>
       </div>
       <div class="form-actions"><button class="btn primary" type="submit">${t['profil.prefs.save']}</button></div>
     </form>

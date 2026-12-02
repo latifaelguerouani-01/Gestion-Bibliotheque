@@ -2,6 +2,7 @@ package com.biblio.entities;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "emprunts")
@@ -36,6 +37,15 @@ public class Emprunt {
     @Column(name = "derniere_page")
     private Integer dernierePage;
 
+    @Column(name = "temps_lecture_secondes", columnDefinition = "BIGINT NOT NULL DEFAULT 0")
+    private long tempsLectureSecondes = 0;
+
+    @Column(name = "sessions_lecture", columnDefinition = "INT NOT NULL DEFAULT 0")
+    private int sessionsLecture = 0;
+
+    @Column(name = "derniere_lecture")
+    private LocalDateTime derniereLecture;
+
     public Emprunt() {
     }
 
@@ -56,6 +66,15 @@ public class Emprunt {
 
     public LocalDate getDateRetourEffective() { return dateRetourEffective; }
     public void setDateRetourEffective(LocalDate dateRetourEffective) { this.dateRetourEffective = dateRetourEffective; }
+
+    public long getTempsLectureSecondes() { return tempsLectureSecondes; }
+    public void setTempsLectureSecondes(long tempsLectureSecondes) { this.tempsLectureSecondes = Math.max(0, tempsLectureSecondes); }
+
+    public int getSessionsLecture() { return sessionsLecture; }
+    public void setSessionsLecture(int sessionsLecture) { this.sessionsLecture = Math.max(0, sessionsLecture); }
+
+    public LocalDateTime getDerniereLecture() { return derniereLecture; }
+    public void setDerniereLecture(LocalDateTime derniereLecture) { this.derniereLecture = derniereLecture; }
 
     public Integer getDernierePage() { return dernierePage; }
     public void setDernierePage(Integer dernierePage) { this.dernierePage = dernierePage; }

@@ -30,8 +30,18 @@ public class LectureServlet extends HttpServlet {
     private final AvisService avisService = new AvisService();
 
     private static final java.util.Set<String> STICKERS = java.util.Set.of(
-            "\u2B50", "\u2764\uFE0F", "\uD83D\uDC4D", "\uD83D\uDCA1", "\u2753", "\u2757");
+            "star", "heart", "like", "idea", "question", "important");
+    /** Sticker d'un pack déposé dans webapp/assets/stickers/<pack>/<fichier>. */
+    private static final java.util.regex.Pattern STICKER_PACK = java.util.regex.Pattern.compile(
+            "^[a-z0-9_-]{1,30}/[a-z0-9_-]{1,40}\\.(svg|png|webp|gif)$");
     private static final java.util.regex.Pattern COULEUR = java.util.regex.Pattern.compile("^#[0-9a-fA-F]{6}$");
+
+    private boolean stickerValide(String v) {
+        if (STICKERS.contains(v)) return true;
+        if (!STICKER_PACK.matcher(v).matches()) return false;
+        try { return getServletContext().getResource("/assets/stickers/" + v) != null; }
+        catch (java.net.MalformedURLException e) { return false; }
+    }
 
     private static String json(String s) {
         StringBuilder b = new StringBuilder("\"");
@@ -85,7 +95,7 @@ public class LectureServlet extends HttpServlet {
             a.setW(pct(req.getParameter("w")));
             a.setH(pct(req.getParameter("h")));
             if (a.getW() < 0.5 || a.getH() < 0.3) throw new IllegalArgumentException();
-        } else if ("STICKER".equals(type) && valeur != null && STICKERS.contains(valeur)) {
+        } else if ("STICKER".equals(type) && valeur != null && stickerValide(valeur)) {
             a.setW(0); a.setH(0);
         } else { resp.sendError(HttpServletResponse.SC_BAD_REQUEST); return; }
         a.setType(type);
@@ -140,6 +150,15 @@ public class LectureServlet extends HttpServlet {
             listerAnnotations(emprunt, resp);
             return;
         }
+        if (path == null || path.isBlank() || "/".equals(path)) {
+            HttpSession session = req.getSession(false);
+            if (session != null) session.setAttribute("activeReadingLoanId", emprunt.getId());
+            String marker = "lecture-active-" + emprunt.getId();
+            if (session != null && session.getAttribute(marker) == null) {
+                emprunts.enregistrerSessionLecture(emprunt.getId(), userId(session));
+                session.setAttribute(marker, Boolean.TRUE);
+            }
+        }
         File pdf = UploadUtil.obtenirPdfPrive(emprunt.getLivre().getPdfPath());
         if (pdf == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Le fichier de lecture doit être réimporté par l'administration.");
@@ -193,6 +212,26 @@ public class LectureServlet extends HttpServlet {
         Emprunt emprunt = empruntAutorise(req, resp);
         if (emprunt == null) return;
         try {
+            if ("/temps".equals(req.getPathInfo())) {
+                String action = req.getParameter("action");
+                HttpSession session = req.getSession(false);
+                String marker = "lecture-active-" + emprunt.getId();
+                if ("tick".equals(action)) {
+                    int seconds = Integer.parseInt(req.getParameter("seconds"));
+                    emprunts.ajouterTempsLecture(emprunt.getId(), userId(session), seconds);
+                } else if ("end".equals(action)) {
+                    if (session != null) {
+                        session.removeAttribute(marker);
+                        if (String.valueOf(emprunt.getId()).equals(String.valueOf(session.getAttribute("activeReadingLoanId"))))
+                            session.removeAttribute("activeReadingLoanId");
+                    }
+                } else if (!"begin".equals(action)) {
+                    resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                    return;
+                }
+                resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+                return;
+            }
             if ("/annotations".equals(req.getPathInfo())) {
                 modifierAnnotation(req, resp, emprunt);
                 return;

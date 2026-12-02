@@ -206,4 +206,12 @@ public class UtilisateursService {
         if (!LANGUES.contains(langue) || !THEMES.contains(theme)) throw new IllegalArgumentException("operation.erreur");
         utilisateursDAO.mettreAJour(id, u -> { u.setLangue(langue); u.setTheme(theme); });
     }
+
+    /** Saves the initial login language without changing the user's theme. */
+    public void definirLangueInitiale(Long id, String langue) {
+        if (!LANGUES.contains(langue)) throw new IllegalArgumentException("operation.erreur");
+        utilisateursDAO.mettreAJour(id, u -> {
+            if (u.getLangue() == null || u.getLangue().isBlank()) u.setLangue(langue);
+        });
+    }
 }

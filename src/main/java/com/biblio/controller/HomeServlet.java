@@ -24,7 +24,9 @@ public class HomeServlet extends HttpServlet {
             }
         } else {
             // If not authenticated, redirect to login
-            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            // Route through AuthServlet so the initial language choice and
+            // translation bundle are prepared before the login view is rendered.
+            resp.sendRedirect(req.getContextPath() + "/login");
         }
     }
 }

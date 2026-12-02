@@ -48,8 +48,8 @@ public class LivreDAO {
     public List<Livre> rechercher(String q) {
         try (Session s = HibernateUtil.getSessionFactory().openSession()) {
             return s.createQuery(
-                            "SELECT DISTINCT l FROM Livre l LEFT JOIN FETCH l.auteurs " +
-                                    "WHERE l.archive = false AND (LOWER(l.titre) LIKE :q OR LOWER(COALESCE(l.isbn,'')) LIKE :q OR LOWER(COALESCE(l.description,'')) LIKE :q) " +
+                            "SELECT DISTINCT l FROM Livre l LEFT JOIN FETCH l.auteurs LEFT JOIN l.traductions t " +
+                                    "WHERE l.archive = false AND (LOWER(l.titre) LIKE :q OR LOWER(COALESCE(l.isbn,'')) LIKE :q OR LOWER(COALESCE(l.description,'')) LIKE :q OR LOWER(COALESCE(t.titre,'')) LIKE :q OR LOWER(COALESCE(t.description,'')) LIKE :q) " +
                                     "ORDER BY l.titre", Livre.class)
                     .setParameter("q", "%" + (q != null ? q.toLowerCase() : "") + "%")
                     .list();

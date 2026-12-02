@@ -25,7 +25,7 @@ public class Favori {
     @JoinColumn(name = "livre_id", nullable = false)
     private Livre livre;
 
-    @Column(name = "date_ajout", nullable = false)
+    @Column(name = "date_ajout", columnDefinition = "DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)")
     private LocalDateTime dateAjout = LocalDateTime.now();
 
     public Favori() {}

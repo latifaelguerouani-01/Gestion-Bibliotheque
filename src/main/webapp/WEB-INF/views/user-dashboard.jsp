@@ -5,9 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mon espace | Verdea</title>
+    <title>${t['dashboard.user.area']} | Verdea</title>
     <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css?v=9">
+    <script src="${pageContext.request.contextPath}/assets/verdea-ui.js?v=9" defer></script>
+    <script src="${pageContext.request.contextPath}/assets/charts.js?v=8" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -16,19 +18,19 @@
     <main class="main-content">
         <header class="topbar">
             <div>
-                <p class="eyebrow">Espace personnel</p>
-                <h1 class="greeting">Bonjour, <span class="greeting-name"><c:out value="${sessionScope.userNom}"/></span></h1>
-                <p class="muted">Prêt à découvrir votre prochaine lecture ?</p>
+                <p class="eyebrow">${t['dashboard.user.area']}</p>
+                <h1 class="greeting">${t['dashboard.hello']} <span class="greeting-name"><c:out value="${sessionScope.userNom}"/></span></h1>
+                <p class="muted">${t['dashboard.user.ready']}</p>
             </div>
             <div class="avatar"><c:out value="${empty sessionScope.userNom ? 'U' : sessionScope.userNom.substring(0,1).toUpperCase()}"/></div>
         </header>
 
         <section class="welcome-panel">
             <div>
-                <p class="eyebrow light">Votre bibliothèque, à vous</p>
-                <h2>Chaque livre ouvre une nouvelle porte.</h2>
-                <p>Explorez le catalogue et construisez votre prochaine aventure.</p>
-                <a class="btn light-btn" href="${pageContext.request.contextPath}/livres">Explorer le catalogue</a>
+                <p class="eyebrow light">${t['dashboard.user.library']}</p>
+                <h2>${t['dashboard.user.welcome.title']}</h2>
+                <p>${t['dashboard.user.welcome.text']}</p>
+                <a class="btn light-btn" href="${pageContext.request.contextPath}/livres">${t['dashboard.explore']}</a>
             </div>
             <div class="book-illustration">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -45,7 +47,7 @@
                         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
                     </svg>
                 </div>
-                <p>Mes favoris</p>
+                <p>${t['dashboard.favorites']}</p>
                 <strong>${empty nbFavoris ? 0 : nbFavoris}</strong>
             </article>
             <article class="stat-card">
@@ -56,7 +58,7 @@
                         <circle cx="18" cy="21" r="1"/>
                     </svg>
                 </div>
-                <p>Dans mon panier</p>
+                <p>${t['dashboard.basket']}</p>
                 <strong>${empty nbEmpruntsActifs ? 0 : nbEmpruntsActifs}</strong>
             </article>
             <article class="stat-card">
@@ -65,17 +67,37 @@
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
                     </svg>
                 </div>
-                <p>Livres disponibles</p>
+                <p>${t['dashboard.available']}</p>
                 <strong>${empty nbLivresDisponibles ? 0 : nbLivresDisponibles}</strong>
+            </article>
+        </section>
+
+        <section class="reading-insights">
+            <article class="reading-insight-card reading-stats">
+                <div class="insight-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                <div class="reading-stats-body">
+                    <p class="eyebrow">${t['dashboard.reading.rate']}</p>
+                    <h2>${t['dashboard.average.session']} <span class="reading-avg"><c:out value="${empty tempsMoyenLecture ? '0 s' : tempsMoyenLecture}"/></span></h2>
+                    <small>${t['dashboard.reading.based']}</small>
+                    <div class="reading-charts">
+                        <figure><figcaption>${t['dashboard.chart.average']}</figcaption><div data-chart="moyenne" data-type="bar" data-empty="${t['dashboard.chart.empty']}"></div></figure>
+                        <figure><figcaption>${t['dashboard.chart.total']}</figcaption><div data-chart="temps" data-type="bar" data-empty="${t['dashboard.chart.empty']}"></div></figure>
+                    </div>
+                    <script type="application/json" id="stats-data"><c:out value="${empty statsLectureJson ? '{}' : statsLectureJson}" escapeXml="false"/></script>
+                </div>
+            </article>
+            <article class="reading-insight-card quiz-promo">
+                <div class="insight-icon"><svg viewBox="0 0 24 24"><path d="M9.5 9a2.6 2.6 0 1 1 4.8 1.4c-1 1.2-2.3 1.5-2.3 3.1M12 17.5h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+                <div><p class="eyebrow">${t['dashboard.memory']}</p><h2>${t['dashboard.quiz.title']}</h2><strong><c:out value="${empty nbLivresLus ? 0 : nbLivresLus}"/> ${t['dashboard.finished']}</strong><small>${t['dashboard.quiz.description']}</small><a class="btn btn-secondary" href="${pageContext.request.contextPath}/quiz">${t['dashboard.quiz.open']}</a></div>
             </article>
         </section>
 
         <section class="section-head">
             <div>
-                <p class="eyebrow">À découvrir</p>
-                <h2>Catalogue de la bibliothèque</h2>
+                <p class="eyebrow">${t['dashboard.discover']}</p>
+                <h2>${t['dashboard.catalogue']}</h2>
             </div>
-            <a href="${pageContext.request.contextPath}/livres">Voir tout</a>
+            <a href="${pageContext.request.contextPath}/livres">${t['dashboard.seeAll']}</a>
         </section>
 
         <div class="book-grid">
@@ -85,7 +107,7 @@
                         <c:when test="${not empty livre.couverture}">
                             <div class="cover-image" style="width: 100%; height: 180px; overflow: hidden; border-radius: 8px; margin-bottom: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
                                 <img src="${pageContext.request.contextPath}/uploads/${livre.couverture}"
-                                     alt="<c:out value='${livre.titre}'/>"
+                                     alt="<c:out value='${livre.titreAffiche}'/>"
                                      style="width: 100%; height: 100%; object-fit: cover; display: block;">
                             </div>
                         </c:when>
@@ -98,14 +120,14 @@
                         </c:otherwise>
                     </c:choose>
 
-                    <h3><a href="${pageContext.request.contextPath}/livre?id=${livre.id}" style="color:inherit"><c:out value="${livre.titre}"/></a></h3>
+                    <h3><a href="${pageContext.request.contextPath}/livre?id=${livre.id}" style="color:inherit"><c:out value="${livre.titreAffiche}"/></a></h3>
 
                     <p class="muted" style="font-size: 0.85rem; margin: 4px 0;">
                         <c:forEach items="${livre.auteurs}" var="auteur" varStatus="status">
                             <c:out value="${auteur.nom}"/><c:if test="${!status.last}">, </c:if>
                         </c:forEach>
                         <c:if test="${empty livre.auteurs}">
-                            <em>Auteur inconnu</em>
+                            <em>${t['book.unknown.author']}</em>
                         </c:if>
                     </p>
 
@@ -113,19 +135,19 @@
 
                     <c:choose>
                         <c:when test="${livre.disponible}">
-                            <span class="availability">Disponible</span>
+                            <span class="availability">${t['book.available']}</span>
                         </c:when>
                         <c:otherwise>
-                            <span class="status-pill is-off">Indisponible</span>
+                            <span class="status-pill is-off">${t['book.unavailable']}</span>
                         </c:otherwise>
                     </c:choose>
                     <div style="margin-top:10px;">
-                        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/livre?id=${livre.id}">Voir détails</a>
+                        <a class="btn btn-secondary" href="${pageContext.request.contextPath}/livre?id=${livre.id}">${t['book.details']}</a>
                     </div>
                 </article>
             </c:forEach>
             <c:if test="${empty livres}">
-                <p class="muted">Aucun livre n'est encore enregistré.</p>
+                <p class="muted">${t['book.none']}</p>
             </c:if>
         </div>
     </main>

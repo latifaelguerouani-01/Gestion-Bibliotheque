@@ -3,6 +3,7 @@ package com.biblio.controller;
 import com.biblio.entities.Utilisateurs;
 import com.biblio.service.UtilisateursService;
 import com.biblio.util.MessageUtil;
+import com.biblio.util.LangueCookie;
 import com.biblio.util.UploadUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -74,6 +75,7 @@ public class ProfilServlet extends HttpServlet {
                 service.modifierPreferences(id, langue, theme);
                 session.setAttribute("langue", langue);
                 session.setAttribute("theme", theme);
+                LangueCookie.enregistrer(req, resp, langue);
                 ok = true;
                 resp.sendRedirect(req.getContextPath() + "/profil?success=prefs");
             } else {

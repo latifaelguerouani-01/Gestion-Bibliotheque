@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-@WebFilter(urlPatterns = {"/user/*", "/admin/*", "/livres", "/livre", "/profil", "/apercu/*", "/auteurs", "/emprunts", "/avis", "/favoris"})
+@WebFilter(urlPatterns = {"/user/*", "/admin/*", "/livres", "/livre", "/profil", "/apercu/*", "/auteurs", "/emprunts", "/avis", "/favoris", "/quiz"})
 public class RoleFilter implements Filter {
 
     @Override

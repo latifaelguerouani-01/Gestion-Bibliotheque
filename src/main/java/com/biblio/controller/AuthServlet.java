@@ -4,6 +4,8 @@ import com.biblio.entities.Utilisateurs;
 import com.biblio.service.FavoriService;
 import com.biblio.service.UtilisateursService;
 import com.biblio.util.MessageUtil;
+import com.biblio.util.LangueCookie;
+import com.biblio.util.LangueCourante;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -23,6 +25,7 @@ public class AuthServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         appliquerLangue(req);
+        req.setAttribute("choixLangueInitial", LangueCookie.lire(req) == null);
         String path = req.getServletPath();
 
         if ("/logout".equals(path)) {
@@ -42,6 +45,7 @@ public class AuthServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         appliquerLangue(req);
+        req.setAttribute("choixLangueInitial", LangueCookie.lire(req) == null);
         String path = req.getServletPath();
 
         if ("/login".equals(path)) {
@@ -67,14 +71,22 @@ public class AuthServlet extends HttpServlet {
 
         HttpSession ancienneSession = req.getSession(false);
         Object langue = (ancienneSession == null) ? null : ancienneSession.getAttribute("langue");
+        String langueChoisie = langue == null ? LangueCookie.lire(req) : String.valueOf(langue);
         if (ancienneSession != null) {
             ancienneSession.invalidate();
         }
 
         HttpSession session = req.getSession(true);
         String langueCompte = user.getLangue();
-        session.setAttribute("langue", (langueCompte != null && !langueCompte.isBlank()) ? langueCompte
-                : (langue == null) ? "fr" : langue);
+        String langueFinale;
+        if (LangueCourante.estValide(langueCompte)) {
+            langueFinale = langueCompte;
+        } else {
+            langueFinale = LangueCourante.normaliser(langueChoisie);
+            service.definirLangueInitiale(user.getId(), langueFinale);
+        }
+        session.setAttribute("langue", langueFinale);
+        LangueCookie.enregistrer(req, resp, langueFinale);
         session.setAttribute("theme", (user.getTheme() == null || user.getTheme().isBlank()) ? "light" : user.getTheme());
         session.setAttribute("userPhoto", user.getPhoto());
         session.setAttribute("userId", user.getId());
@@ -138,8 +150,17 @@ public class AuthServlet extends HttpServlet {
 
     private static void appliquerLangue(HttpServletRequest req) {
         String langue = req.getParameter("lang");
-        if ("fr".equals(langue) || "en".equals(langue) || "ar".equals(langue)) {
-            req.getSession(true).setAttribute("langue", langue);
+        if (!LangueCourante.estValide(langue)) langue = LangueCookie.lire(req);
+        if (LangueCourante.estValide(langue)) req.getSession(true).setAttribute("langue", langue);
+        if (!LangueCourante.estValide(langue)) {
+            HttpSession session = req.getSession(false);
+            Object sessionLanguage = session == null ? null : session.getAttribute("langue");
+            langue = LangueCourante.estValide(String.valueOf(sessionLanguage))
+                    ? String.valueOf(sessionLanguage) : "fr";
         }
+        // The login and registration JSPs are also reached through direct links in
+        // existing bookmarks. Populate translations here as well as in I18nFilter
+        // so authentication forwards never render a translation key as page text.
+        req.setAttribute("t", MessageUtil.toutes(langue));
     }
 }

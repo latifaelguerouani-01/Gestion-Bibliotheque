@@ -2,6 +2,8 @@ package com.biblio.entities;
 
 import jakarta.persistence.*;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 @Entity
@@ -20,6 +22,11 @@ public class Livre {
 
     @Column(length = 3000)
     private String description;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "livre_traductions", joinColumns = @JoinColumn(name = "livre_id"))
+    @MapKeyColumn(name = "langue", length = 5)
+    private Map<String, TraductionLivre> traductions = new HashMap<>();
 
     @Column(length = 100)
     private String categorie;
@@ -58,6 +65,26 @@ public class Livre {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public Map<String, TraductionLivre> getTraductions() { return traductions; }
+    public void setTraductions(Map<String, TraductionLivre> traductions) { this.traductions = traductions; }
+
+    @Transient
+    public String getTitreAffiche() {
+        TraductionLivre t = traductions.get(com.biblio.util.LangueCourante.get());
+        return t != null && t.getTitre() != null && !t.getTitre().isBlank() ? t.getTitre() : titre;
+    }
+
+    @Transient
+    public String getDescriptionAffiche() {
+        TraductionLivre t = traductions.get(com.biblio.util.LangueCourante.get());
+        return t != null && t.getDescription() != null && !t.getDescription().isBlank() ? t.getDescription() : description;
+    }
+
+    @Transient
+    public String getDescriptionHtmlAffiche() {
+        return com.biblio.util.HtmlContenu.nettoyer(getDescriptionAffiche());
+    }
 
     public String getCategorie() { return categorie; }
     public void setCategorie(String categorie) { this.categorie = categorie; }

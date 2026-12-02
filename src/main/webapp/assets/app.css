@@ -137,6 +137,8 @@ button, input, select, textarea { font: inherit; }
 }
 .auth-brand { max-width: 560px; padding: 20px 35px; justify-self: center; }
 .auth-brand .logo-symbol { width: min(360px, 100%); height: auto; display: block; margin-bottom: 18px; }
+.auth-brand--login .logo-symbol { margin-bottom: 26px; }
+.auth-brand--login .tagline { width: min(360px, 100%); justify-content: center; }
 .auth-brand h2 { font: 700 36px/1.18 'Playfair Display', serif; color: var(--forest); margin: 0 0 14px; max-width: 480px; }
 .auth-brand p { color: #62675d; line-height: 1.8; max-width: 440px; margin: 0; }
 .brand-decoration { width: 170px; height: 3px; background: linear-gradient(90deg, var(--gold), transparent); margin-top: 32px; border-radius: 4px; }
@@ -1695,3 +1697,396 @@ input[type="file"] {
 .sidebar nav .logout:hover {
     background: rgba(145, 77, 56, 0.10);
 }
+/* ======================================================================
+   VERDEA — finition UI, navigation stable, formulaires et quiz de lecture
+   ====================================================================== */
+.sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 20px 14px 14px;
+}
+.sidebar .brand {
+    flex: 0 0 auto;
+    min-height: 150px;
+    align-items: center;
+    padding: 4px 8px 18px;
+    margin: 0 0 12px;
+}
+.sidebar .brand-logo {
+    width: 100%;
+    max-width: 164px;
+    max-height: 142px;
+    height: auto;
+    object-fit: contain;
+    image-rendering: auto;
+    backface-visibility: hidden;
+}
+.sidebar nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 5px;
+    padding: 2px 2px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+.sidebar nav a,
+.sidebar nav .logout {
+    min-height: 44px;
+    flex: 0 0 auto;
+    width: 100%;
+    white-space: nowrap;
+    line-height: 1.25;
+}
+.sidebar nav a.active::before { left: -16px; }
+.sidebar nav .logout { margin-top: 8px; }
+.sidebar-bottom { flex: 0 0 auto; padding-top: 10px; }
+.sidebar .user-chip { min-height: 58px; overflow: hidden; }
+.sidebar .user-avatar { overflow: hidden; }
+.sidebar .user-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.main-content { min-width: 0; }
+
+/* Harmonisation de tous les champs, y compris les formulaires secondaires. */
+.auth-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.auth-page select,
+.auth-page textarea,
+.main-content form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.main-content form select,
+.main-content form textarea,
+.main-content form .language-select,
+.main-content > .panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+.main-content > .panel select,
+.main-content > .panel textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background-color: var(--paper);
+    color: var(--graphite);
+    font: 500 13px/1.45 'DM Sans', system-ui, sans-serif;
+    box-shadow: inset 0 1px 1px rgba(25, 40, 30, .025);
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.main-content form select,
+.main-content > .panel select,
+.auth-page select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23247c78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+}
+.main-content form textarea,
+.main-content > .panel textarea,
+.auth-page textarea { min-height: 104px; resize: vertical; }
+.main-content form input:focus,
+.main-content form select:focus,
+.main-content form textarea:focus,
+.main-content > .panel input:focus,
+.main-content > .panel select:focus,
+.main-content > .panel textarea:focus,
+.auth-page input:focus,
+.auth-page select:focus,
+.auth-page textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(36, 124, 120, .13);
+}
+.main-content form input[type="checkbox"],
+.main-content form input[type="radio"],
+.main-content > .panel input[type="checkbox"],
+.main-content > .panel input[type="radio"] {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+    accent-color: var(--forest);
+}
+.main-content form input[type="file"],
+.main-content > .panel input[type="file"] {
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--graphite);
+    font-size: 12px;
+}
+select option, select optgroup { background: var(--paper); color: var(--graphite); }
+
+/* Sidebar et contrôles en thème sombre : texte toujours contrasté. */
+[data-theme="dark"] .sidebar {
+    background: #171f1e;
+    border-right-color: #2b3934;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, .12);
+}
+[data-theme="dark"] .sidebar .brand-logo {
+    filter: brightness(1.42) contrast(1.06) drop-shadow(0 2px 8px rgba(0, 0, 0, .2));
+}
+[data-theme="dark"] .sidebar nav a { color: #c1cbc4; }
+[data-theme="dark"] .sidebar nav a:hover,
+[data-theme="dark"] .sidebar nav a.active { background: #23352d; color: #a8e5c3; }
+[data-theme="dark"] .sidebar nav a.active::before { background: #d9a653; }
+[data-theme="dark"] .sidebar nav .logout { color: #e59a8e !important; }
+[data-theme="dark"] .sidebar nav .logout:hover { background: #392925; }
+[data-theme="dark"] .sidebar .user-chip { background: #202a27; border-color: #34423b; }
+[data-theme="dark"] .sidebar .user-meta strong { color: #edf2ed; }
+[data-theme="dark"] .sidebar .user-meta span { color: #a5b0a8; }
+[data-theme="dark"] .main-content form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+[data-theme="dark"] .main-content form select,
+[data-theme="dark"] .main-content form textarea,
+[data-theme="dark"] .main-content > .panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+[data-theme="dark"] .main-content > .panel select,
+[data-theme="dark"] .main-content > .panel textarea,
+[data-theme="dark"] .auth-page input,
+[data-theme="dark"] .auth-page select,
+[data-theme="dark"] .auth-page textarea {
+    background-color: #151d1b;
+    color: #e5ece6;
+    border-color: #3a4942;
+}
+[data-theme="dark"] .main-content form select,
+[data-theme="dark"] .main-content > .panel select,
+[data-theme="dark"] .auth-page select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237bd0ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] select option,
+[data-theme="dark"] select optgroup { background: #202a27; color: #e5ece6; }
+[data-theme="dark"] .main-content > .panel .grid label { background: #202a27; border-color: #34423b; }
+
+/* Mesure réelle de lecture et accès au quiz. */
+.reading-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 0 34px; }
+.reading-insight-card { display: flex; align-items: flex-start; gap: 16px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow-soft); min-width: 0; }
+.insight-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 13px; background: var(--soft); color: var(--teal); }
+.insight-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.reading-insight-card .eyebrow { margin: 0 0 7px; }
+.reading-insight-card h2 { margin: 0 0 8px; color: var(--forest); font: 600 18px 'Playfair Display', serif; }
+.reading-insight-card strong { display: block; margin-bottom: 5px; color: var(--forest); font-size: 25px; }
+.reading-insight-card small { display: block; color: var(--muted); line-height: 1.55; font-size: 11.5px; }
+.reading-insight-card .btn { margin-top: 13px; }
+[data-theme="dark"] .reading-insight-card { background: var(--paper); border-color: var(--line); }
+[data-theme="dark"] .reading-insight-card h2,
+[data-theme="dark"] .reading-insight-card strong { color: #a8e5c3; }
+
+.quiz-page { max-width: 1320px; }
+.quiz-intro-card { border-left: 4px solid var(--gold); }
+.quiz-intro-card h2 { margin: 0 0 8px; }
+.quiz-form { display: grid; gap: 15px; }
+.quiz-question { min-width: 0; margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: var(--shadow-soft); }
+.quiz-question legend { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 0 0 16px; color: var(--graphite); font-weight: 650; line-height: 1.6; }
+.quiz-number { display: grid; place-items: center; width: 29px; height: 29px; flex: 0 0 29px; border-radius: 9px; background: var(--soft); color: var(--forest); font-size: 12px; }
+.quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.quiz-option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--ivory); color: var(--graphite); cursor: pointer; transition: border-color .18s ease, background .18s ease; }
+.quiz-option:hover { border-color: var(--teal); background: var(--soft); }
+.quiz-option input { flex: 0 0 auto; accent-color: var(--forest); }
+.quiz-option span { overflow-wrap: anywhere; font-size: 13px; }
+.quiz-form > .btn { justify-self: start; }
+.quiz-library { margin-top: 26px; }
+.quiz-book-list { display: grid; gap: 9px; }
+.quiz-book-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--ivory); }
+.quiz-book-row > div { display: grid; gap: 4px; min-width: 0; }
+.quiz-book-row strong { color: var(--graphite); overflow-wrap: anywhere; }
+.quiz-book-row small { color: var(--muted); font-size: 11px; }
+.quiz-result { text-align: center; padding: 32px; }
+.quiz-score { display: block; color: var(--forest); font: 700 42px 'Playfair Display', serif; margin: 10px 0; }
+.quiz-correction h3 { margin: 0 0 8px; color: var(--forest); }
+.quiz-answer { color: var(--forest); background: var(--soft); border-radius: 9px; padding: 10px 12px; }
+[data-theme="dark"] .quiz-question,
+[data-theme="dark"] .quiz-book-row { background: var(--paper); border-color: var(--line); }
+[data-theme="dark"] .quiz-option { background: #202a27; border-color: #3a4942; color: #e5ece6; }
+[data-theme="dark"] .quiz-option:hover { background: #263a31; border-color: #4c8a6b; }
+[data-theme="dark"] .quiz-question legend,
+[data-theme="dark"] .quiz-book-row strong { color: #e5ece6; }
+[data-theme="dark"] .quiz-number { background: #294235; color: #a8e5c3; }
+[data-theme="dark"] .quiz-score,
+[data-theme="dark"] .quiz-correction h3 { color: #a8e5c3; }
+[data-theme="dark"] .quiz-answer { background: #22382d; color: #a8e5c3; }
+
+/* Icônes SVG des stickers dans le lecteur. */
+.sticker-tool svg, .eraser-tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.sticker-tool { display: inline-grid; place-items: center; min-width: 40px; padding: 0 9px; }
+.eraser-tool { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; }
+.st svg { width: 100%; height: 100%; fill: #d49a42; stroke: #714b20; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgba(0,0,0,.22)); }
+[data-theme="dark"] .st svg { fill: #e6b85f; stroke: #67451d; }
+
+@media (max-width: 900px) {
+    .sidebar { width: 76px; padding: 15px 8px 10px; }
+    .sidebar .brand { min-height: 68px; padding: 0 0 12px; margin-bottom: 8px; }
+    .sidebar .brand-logo { width: 60px; max-height: 58px; }
+    .sidebar nav { gap: 4px; }
+    .sidebar nav a, .sidebar nav .logout { justify-content: center; min-height: 44px; padding: 11px 7px; }
+    .sidebar nav a span, .sidebar nav .logout span, .sidebar .user-meta { display: none; }
+    .sidebar nav a.active::before { left: -8px; }
+    .sidebar-bottom { padding-top: 8px; }
+    .sidebar .user-chip { justify-content: center; padding: 7px; }
+    .main-content { margin-left: 76px; width: calc(100% - 76px); }
+}
+@media (max-width: 650px) {
+    .reading-insights { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .quiz-book-row { align-items: flex-start; flex-direction: column; }
+    .quiz-book-row .btn { width: 100%; }
+}
+@media (max-width: 560px) {
+    .sidebar { width: 62px; padding-inline: 5px; }
+    .sidebar .brand-logo { width: 50px; }
+    .main-content { margin-left: 62px; width: calc(100% - 62px); padding-inline: 13px; }
+    .reading-insight-card { padding: 16px; }
+}
+
+
+/* ==========================================================================
+   VERDEA v4 — logo vectoriel, sidebar compacte, listes déroulantes Verdea
+   ========================================================================== */
+
+/* Logo : variante claire / sombre (SVG net, plus de filtre sur l'image) */
+.logo-dark { display: none !important; }
+[data-theme="dark"] .logo-light { display: none !important; }
+[data-theme="dark"] .logo-dark { display: block !important; }
+[data-theme="dark"] .sidebar .brand-logo,
+[data-theme="dark"] .logo-symbol { filter: none; }
+.logo-lockup .logo-symbol, .auth-brand .logo-symbol { height: auto; }
+
+/* Listes déroulantes Verdea (remplacent le menu natif du navigateur, voir assets/verdea-ui.js) */
+.vselect { position: relative; width: 100%; }
+.vselect.vselect-compact { width: auto; min-width: 150px; }
+.vselect-native {
+    position: absolute !important; inset: 0 auto auto 0; width: 1px !important; height: 1px !important; min-height: 0 !important;
+    padding: 0 !important; margin: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; overflow: hidden;
+}
+.vselect-btn {
+    width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--graphite);
+    font: 500 13px/1.3 'DM Sans', sans-serif; text-align: start; cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.vselect-btn:hover { border-color: var(--teal); }
+.vselect-btn:focus-visible, .vselect.is-open .vselect-btn { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(36, 124, 120, .16); }
+.vselect-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vselect-content, .vselect-text { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.vselect-icon { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; color: var(--teal); }
+.vselect-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vselect-option .vselect-icon { width: 17px; height: 17px; }
+.btn-icon { display: inline-block; width: 16px; height: 16px; margin-inline-end: 5px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.admin-action-icon svg { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vselect.is-placeholder .vselect-label { color: var(--muted); }
+.vselect-chevron { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
+.vselect.is-open .vselect-chevron { transform: rotate(180deg); }
+.vselect.is-disabled .vselect-btn { opacity: .55; cursor: not-allowed; }
+
+.vselect-list {
+    position: absolute; z-index: 60; inset-inline: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+    max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+    box-shadow: 0 18px 40px rgba(24, 40, 31, .18), 0 2px 8px rgba(24, 40, 31, .08);
+    opacity: 0; visibility: hidden; transform: translateY(-4px) scale(.985); transform-origin: top center; pointer-events: none;
+    transition: opacity .14s ease, transform .14s var(--ease), visibility 0s linear .14s;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.vselect.is-open .vselect-list { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+.vselect.is-up .vselect-list { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; }
+.vselect-compact .vselect-list { min-width: 100%; inset-inline-end: auto; width: max-content; }
+.vselect-option {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px;
+    font: 500 13px/1.3 'DM Sans', sans-serif; color: var(--graphite); cursor: pointer; transition: background .12s ease, color .12s ease;
+}
+.vselect-option.is-active { background: var(--soft); color: var(--forest); }
+.vselect-option.is-selected { font-weight: 700; color: var(--forest); }
+.vselect-option.is-disabled { opacity: .45; cursor: not-allowed; }
+.vselect-check { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.vselect-option.is-selected .vselect-check { opacity: 1; }
+.vselect-group { padding: 8px 12px 4px; font: 700 11px/1 'DM Sans', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-theme="dark"] .vselect-btn { background: #141a1c; border-color: var(--line); color: var(--graphite); }
+[data-theme="dark"] .vselect-btn:hover { border-color: #4fb3ae; }
+[data-theme="dark"] .vselect-chevron { stroke: #6fd0c8; }
+[data-theme="dark"] .vselect-icon { color: #6fd0c8; }
+[data-theme="dark"] .vselect-list { background: #1b2325; border-color: #34423f; box-shadow: 0 20px 44px rgba(0, 0, 0, .55); }
+[data-theme="dark"] .vselect-option { color: #dfe5df; }
+[data-theme="dark"] .vselect-option.is-active { background: #25372f; color: #a8e5c3; }
+[data-theme="dark"] .vselect-option.is-selected { color: #a8e5c3; }
+[data-theme="dark"] .vselect-check { stroke: #e0a950; }
+@media (prefers-reduced-motion: reduce) { .vselect-list, .vselect-chevron { transition: none; } }
+
+/* Profile preferences use the same single Verdea dropdown as the rest of the app. */
+.pref-select-field { display: flex; flex-direction: column; gap: 7px; }
+.pref-field-label { display: block; font-size: 12px; font-weight: 700; color: var(--graphite); }
+.pref-select-wrap { position: relative; display: block; width: 100%; }
+.pref-select-wrap .vselect { width: 100%; }
+.pref-select-wrap .vselect-btn { min-height: 48px; }
+
+/* Arabic layout mirrors the application shell and keeps the navigation beside the content. */
+[dir="rtl"] body { font-family: 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, 'Segoe UI', sans-serif; }
+[dir="rtl"] .sidebar {
+    inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--line);
+}
+[dir="rtl"] .main-content { margin-right: var(--sidebar-w); margin-left: 0; }
+[dir="rtl"] .sidebar nav a.active::before {
+    left: auto; right: -14px; border-radius: 3px 0 0 3px;
+}
+[dir="rtl"] .sidebar nav a:hover,
+[dir="rtl"] .sidebar nav a.logout:hover { transform: translateX(-2px); }
+[dir="rtl"] .sidebar nav a.logout:hover,
+[dir="rtl"] .sidebar nav a.logout:focus-visible { transform: translateX(-2px); }
+[dir="rtl"] .reader-back { direction: rtl; }
+[dir="rtl"] .quiz-number { margin-inline-end: 10px; margin-inline-start: 0; }
+[dir="rtl"] .table-wrap { direction: rtl; }
+[dir="rtl"] .star-rating { direction: ltr; }
+[dir="rtl"] select,
+[dir="rtl"] .vselect-btn { text-align: right; }
+@media (max-width: 900px) {
+    [dir="rtl"] .sidebar { inset: 0 0 0 auto; }
+    [dir="rtl"] .sidebar nav a.active::before { right: -8px; }
+    [dir="rtl"] .main-content { margin-right: 72px; margin-left: 0; }
+}
+@media (max-width: 560px) {
+    [dir="rtl"] .main-content { margin-right: 72px; margin-left: 0; }
+}
+
+/* Bouton « Choisir un fichier » aux couleurs Verdea */
+input[type="file"]::file-selector-button {
+    margin-inline-end: 12px; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--forest); color: #fff;
+    font: 600 12px 'DM Sans', sans-serif; cursor: pointer; transition: background .2s ease;
+}
+input[type="file"]::file-selector-button:hover { background: var(--forest-2); }
+
+/* VERDEA v4 — quiz : choix du nombre de questions, étiquettes, corrections */
+.quiz-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.quiz-setup label { font-weight: 600; color: var(--graphite); }
+.quiz-setup .vselect { min-width: 190px; }
+.quiz-tag { display: inline-block; width: fit-content; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.quiz-tag.tag-EN_COURS { background: #dff3e6; color: #1d6a3c; }
+.quiz-tag.tag-DERNIER { background: #fbeccb; color: #8a5a0b; }
+.quiz-tag.tag-HISTORIQUE { background: #e8ece9; color: #4b5a52; }
+.quiz-soon { color: var(--muted); font-size: 12px; font-style: italic; white-space: nowrap; }
+.quiz-result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.quiz-correction { border-left: 4px solid var(--line); }
+.quiz-correction.is-ok { border-left-color: #2f9e5b; }
+.quiz-correction.is-ko { border-left-color: #cf4a3a; }
+.quiz-verdict { margin-left: 8px; font-size: 12px; font-weight: 700; }
+.is-ok .quiz-verdict { color: #2f9e5b; } .is-ko .quiz-verdict { color: #cf4a3a; }
+.quiz-yours { color: #a33a2d; margin: 6px 0; }
+.quiz-explain { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+[data-theme="dark"] .quiz-tag.tag-EN_COURS { background: #1f3a2b; color: #9be3b4; }
+[data-theme="dark"] .quiz-tag.tag-DERNIER { background: #3b3017; color: #f0cd85; }
+[data-theme="dark"] .quiz-tag.tag-HISTORIQUE { background: #2a3235; color: #b6c1ba; }
+[data-theme="dark"] .quiz-yours { color: #f0a79b; }
+
+/* VERDEA v7 — graphiques de lecture (tableau de bord utilisateur) */
+.reading-insight-card.reading-stats { grid-column: 1 / -1; }
+.reading-stats-body { flex: 1; min-width: 0; }
+.reading-stats-body h2 { margin-bottom: 4px; }
+.reading-avg { color: var(--gold-deep, #b7771a); }
+.reading-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+.reading-charts figure { margin: 0; padding: 14px 14px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--ivory); min-width: 0; }
+.reading-charts figcaption { font-size: 12px; font-weight: 700; color: var(--graphite); margin-bottom: 6px; }
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-empty { margin: 18px 0; text-align: center; color: var(--muted); font-size: 13px; }
+.chart-bar { transform-box: fill-box; transform-origin: bottom; animation: chart-grow .6s ease both; }
+@keyframes chart-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (max-width: 900px) { .reading-charts { grid-template-columns: 1fr; } }
+[data-theme="dark"] .reading-charts figure { background: #202a27; border-color: #3a4942; }
+[data-theme="dark"] .reading-avg { color: #f0cd85; }

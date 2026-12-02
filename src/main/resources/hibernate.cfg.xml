@@ -10,7 +10,7 @@
             com.mysql.cj.jdbc.Driver
         </property>
 
-        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/gestion_bibliotheque?serverTimezone=UTC&amp;characterEncoding=UTF-8</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3305/gestion_bibliotheque?serverTimezone=UTC&amp;characterEncoding=UTF-8</property>
 
         <property name="hibernate.connection.username">biblio_app</property>
         <property name="hibernate.connection.password">BiblioApp_2026!</property>
@@ -30,6 +30,7 @@
         <mapping class="com.biblio.entities.Avis"/>
         <mapping class="com.biblio.entities.Annotation"/>
         <mapping class="com.biblio.entities.Favori"/>
+        <mapping class="com.biblio.entities.QuizGenere"/>
 
     </session-factory>
 </hibernate-configuration>

@@ -1,6 +1,7 @@
 package com.biblio.controller;
 
 import com.biblio.entities.Livre;
+import com.biblio.entities.TraductionLivre;
 import com.biblio.service.AuteurService;
 import com.biblio.service.LivreService;
 import com.biblio.util.MessageUtil;
@@ -93,10 +94,14 @@ public class LivreServlet extends HttpServlet {
                 if (id != null && !id.isBlank()) {
                     l.setId(Long.parseLong(id));
                     existant = livres.rechercherLivre(l.getId());
+                    if (existant != null) l.setTraductions(new java.util.HashMap<>(existant.getTraductions()));
                 }
                 l.setTitre(r.getParameter("titre"));
                 l.setIsbn(r.getParameter("isbn"));
                 l.setDescription(r.getParameter("description"));
+                enregistrerTraduction(l, "fr", r.getParameter("titreFr"), r.getParameter("descriptionFr"));
+                enregistrerTraduction(l, "en", r.getParameter("titreEn"), r.getParameter("descriptionEn"));
+                enregistrerTraduction(l, "ar", r.getParameter("titreAr"), r.getParameter("descriptionAr"));
                 l.setCategorie(r.getParameter("categorie"));
                 l.setDisponible("true".equalsIgnoreCase(r.getParameter("disponible")));
 
@@ -142,5 +147,12 @@ public class LivreServlet extends HttpServlet {
     private void nettoyer(String pdf, String couverture) {
         UploadUtil.supprimer(pdf);
         UploadUtil.supprimer(couverture);
+    }
+
+    private void enregistrerTraduction(Livre livre, String langue, String titre, String description) {
+        String t = titre == null ? "" : titre.trim();
+        String d = description == null ? "" : description.trim();
+        if (t.isEmpty() && d.isEmpty()) return;
+        livre.getTraductions().put(langue, new TraductionLivre(t, d));
     }
 }

@@ -39,6 +39,17 @@ public class EmpruntService {
         empruntDAO.enregistrerPage(empruntId, utilisateurId, page);
     }
 
+    public void ajouterTempsLecture(Long empruntId, Long utilisateurId, int secondes) {
+        if (empruntId == null || utilisateurId == null || secondes < 1 || secondes > 45)
+            throw new IllegalArgumentException("Durée de lecture invalide.");
+        empruntDAO.ajouterTempsLecture(empruntId, utilisateurId, secondes);
+    }
+
+    public void enregistrerSessionLecture(Long empruntId, Long utilisateurId) {
+        if (empruntId == null || utilisateurId == null) throw new IllegalArgumentException("Session invalide.");
+        empruntDAO.enregistrerSessionLecture(empruntId, utilisateurId);
+    }
+
     public int retournerEmpruntsExpires() {
         return empruntDAO.retournerEmpruntsExpires();
     }
@@ -62,6 +73,12 @@ public class EmpruntService {
     public Emprunt rechercherEmpruntActif(Long empruntId, Long utilisateurId) {
         if (empruntId == null || empruntId <= 0 || utilisateurId == null || utilisateurId <= 0) return null;
         return empruntDAO.trouverEmpruntActif(empruntId, utilisateurId);
+    }
+
+    /** Finds the most-read current loan as a fallback when a new login has no reader session id. */
+    public Emprunt rechercherDernierEmpruntActif(Long utilisateurId) {
+        if (utilisateurId == null || utilisateurId <= 0) return null;
+        return empruntDAO.trouverDernierEmpruntActif(utilisateurId);
     }
 
     public Emprunt rechercherEmprunt(Long id) {

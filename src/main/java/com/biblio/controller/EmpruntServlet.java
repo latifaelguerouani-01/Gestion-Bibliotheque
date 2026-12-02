@@ -89,6 +89,10 @@ public class EmpruntServlet extends HttpServlet {
             if ("retourner".equals(action)) {
                 Long empruntId = Long.valueOf(request.getParameter("empruntId"));
                 emprunts.retourner(empruntId, utilisateurId);
+                HttpSession currentSession = request.getSession(false);
+                if (currentSession != null && String.valueOf(empruntId).equals(String.valueOf(currentSession.getAttribute("activeReadingLoanId")))) {
+                    currentSession.removeAttribute("activeReadingLoanId");
+                }
                 response.sendRedirect(request.getContextPath() + "/emprunts?success=returned");
                 return;
             }

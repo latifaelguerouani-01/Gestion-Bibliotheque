@@ -6,7 +6,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t['avis.title']} | Verdea</title>
 <link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css?v=6">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/app.css?v=9">
+    <script src="${pageContext.request.contextPath}/assets/verdea-ui.js?v=9" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -15,7 +16,7 @@
 <main class="main-content">
   <header class="page-intro">
     <p class="eyebrow">${t['avis.eyebrow']}</p>
-    <h1><c:out value="${livre.titre}"/></h1>
+    <h1><c:out value="${livre.titreAffiche}"/></h1>
     <p>${t['avis.about']}</p>
   </header>
   <section class="panel profile-panel">

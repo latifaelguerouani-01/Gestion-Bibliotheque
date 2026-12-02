@@ -31,7 +31,7 @@ public class Annotation {
     private double h;
 
     /** Couleur (#rrggbb) pour un surlignage, emoji pour un sticker. */
-    @Column(length = 20)
+    @Column(length = 80)
     private String valeur;
 
     public Long getId() { return id; }
